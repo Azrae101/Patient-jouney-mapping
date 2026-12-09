@@ -6,10 +6,9 @@ if (/export/.test(location.search)) document.body.classList.add("export");
 $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memory by ${CONFIG.name}` : "a patient journey, mapped from memory";
 $("title").innerHTML = META.title.replace("mono", "<mark>mono</mark>");
 $("lede").textContent = META.subtitle;
-$("meta").innerHTML = [["Who", META.who], ["Where", META.where], ["When", META.when]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+$("meta").innerHTML = [["Who", META.who], ["Where", META.where], ["When", META.when], ["Method", META.method]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 const side = (k) => { const c = CONTRAST[k]; return `<div class="side ${k}"><p class="side-label">${c.label}</p><h2>${c.title}</h2><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul></div>`; };
 $("contrast").innerHTML = side("actual") + `<div class="arrow" aria-hidden="true">&rarr;</div>` + side("future");
-$("foot-left").textContent = CONFIG.showName ? `${CONFIG.name} - patient journey` : "patient journey";
 
 // ---- geometry (viewBox units = CSS px: A3 page is 2400px wide, 48px padding, 130px label column)
 const PAGE_W = 2400, PAD = 48, LABEL = 130;
@@ -61,16 +60,19 @@ cellsFor(dr, (c) => `<div class="date"><span class="wd">${c.wd}</span><span clas
 
 
 // chart
-const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
+const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span class="vkey"><span><i class="k-line"></i>what happened</span><span><i class="k-dots"></i>what could have happened</span><span><i class="k-gap"></i>the difference better care could make</span></span>`);
 (function chart() {
   const now = CURVE_NOW.map((p) => [X(p.x), Y(p.y)]);
   const next = CURVE_NEXT.map((p) => [X(p.x), Y(p.y)]);
   let s = `<svg viewBox="0 0 ${TOTAL} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">`;
   s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(43,63,207,.07)"/><rect width="2" height="6" fill="rgba(43,63,207,.26)"/></pattern><clipPath id="reveal"><rect id="revealRect" x="-10" y="-60" width="${TOTAL + 20}" height="${H + 120}"/></clipPath></defs>`;
   s += `<rect id="band" x="0" y="-60" width="0" height="${H + 120}" fill="rgba(255,225,77,.18)"/>`;
+  // above the middle line = feeling good (green tint), below = feeling bad (red tint)
+  s += `<rect x="0" y="0" width="${TOTAL}" height="${MID}" fill="rgba(120,170,110,.07)"/><rect x="0" y="${MID}" width="${TOTAL}" height="${H - MID}" fill="rgba(201,85,58,.06)"/>`;
   for (let i = 1; i < NC; i++) s += `<line x1="${LEFT[i]}" x2="${LEFT[i]}" y1="0" y2="${H}" stroke="#d9d5cc" stroke-dasharray="3 5"/>`;
-  s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#bbb"/>`;
-  s += `<text x="4" y="14" font-size="13" fill="#888" font-family="Archivo">+ feeling good</text><text x="4" y="${H - 4}" font-size="13" fill="#888" font-family="Archivo">- feeling bad</text>`;
+  s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#8f897d" stroke-width="1.4"/>`;
+  s += `<text x="8" y="${MID - 8}" font-family="Archivo" font-size="11.5" font-weight="700" fill="#4f7a45" class="fit" data-col="0" data-ymax="${MID}">+ positive</text>`;
+  s += `<text x="8" y="${MID + 18}" font-family="Archivo" font-size="11.5" font-weight="700" fill="#a8452c" class="fit" data-col="0" data-ymin="${MID}">− negative</text>`;
   s += scenesSVG(LEFT, H);
   s += `<g clip-path="url(#reveal)">`;
   // gap fill: future forward, actual reversed
@@ -78,7 +80,7 @@ const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
   s += `<path class="gapfill" d="${gapPath}" fill="url(#hatch)"/>`;
   // future line + pins
   s += `<g class="nx"><path d="${smooth(next)}" fill="none" stroke="#2b3fcf" stroke-width="3.2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
-  CURVE_NEXT.forEach((p, i) => { if (p.pin) s += `<circle cx="${next[i][0]}" cy="${next[i][1]}" r="4.5" fill="#2b3fcf"/><text x="${next[i][0] + (p.dx || 0)}" y="${next[i][1] + (p.dy || -22)}" text-anchor="${p.a || "middle"}" font-size="20" fill="#2b3fcf" class="lbl">${p.pin}</text>`; });
+  CURVE_NEXT.forEach((p, i) => { if (p.pin) s += `<circle cx="${next[i][0]}" cy="${next[i][1]}" r="4.5" fill="#2b3fcf"/><text x="${next[i][0] + (p.dx || 0)}" y="${next[i][1] + (p.dy || -22)}" text-anchor="${p.a || "middle"}" font-size="20" fill="#2b3fcf" class="lbl fit" data-col="${Math.min(NC - 1, Math.floor(p.x))}">${p.pin}</text>`; });
   s += `</g>`;
   // actual line + points
   s += `<g class="ac"><path d="${smooth(now)}" fill="none" stroke="#1b1b1b" stroke-width="3.6" stroke-linecap="round"/>`;
@@ -86,29 +88,21 @@ const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
     if (!p.n) return;
     const [cx, cy] = now[i];
     s += `<circle cx="${cx}" cy="${cy}" r="10" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="800" font-family="Archivo">${p.n}</text>`;
-    s += `<text x="${cx + (p.dx || 0)}" y="${cy + (p.dy || 30)}" text-anchor="${p.a || "middle"}" font-family="Archivo" font-size="13.5" font-weight="600" fill="#1b1b1b" class="lbl">${p.label}</text>`;
+    s += `<text x="${cx + (p.dx || 0)}" y="${cy + (p.dy || 30)}" text-anchor="${p.a || "middle"}" font-family="Archivo" font-size="13.5" font-weight="600" fill="#1b1b1b" class="lbl fit" data-col="${Math.min(NC - 1, Math.floor(p.x))}">${p.label}</text>`;
   });
   s += `</g>`;
   // widest-gap callout
   const gaps = COLS.map((_, i) => (COLS[i].empty ? -1 : gapAt(i)));
   const peak = gaps.indexOf(Math.max(...gaps));
-  const px = X(peak + 0.5), yf = Y(interp(CURVE_NEXT, peak + 0.5)), ya = Y(interp(CURVE_NOW, peak + 0.5));
+  const pu = peak + 0.88, px = X(pu), yf = Y(interp(CURVE_NEXT, pu)), ya = Y(interp(CURVE_NOW, pu));
   s += `<g class="gaplabel"><line x1="${px}" x2="${px}" y1="${yf + 8}" y2="${ya - 16}" stroke="#2b3fcf" stroke-width="1.8"/><path d="M${px - 5},${yf + 16} L${px},${yf + 7} L${px + 5},${yf + 16} M${px - 5},${ya - 24} L${px},${ya - 15} L${px + 5},${ya - 24}" fill="none" stroke="#2b3fcf" stroke-width="1.8"/>`;
-  // label sits to the right of the arrow, inside the gap, so it never covers either line
-  s += `<text x="${px + 12}" y="${(yf + ya) / 2 - 4}" font-size="21" fill="#2b3fcf">the widest gap</text><text x="${px + 12}" y="${(yf + ya) / 2 + 16}" font-size="18" fill="#2b3fcf">where the kit is aimed</text></g>`;
+  // label sits to the left of the arrow, inside the gap; fitLabels() keeps it clear of both lines
+  s += `</g><g class="fit" data-col="${peak}"><text x="${px - 12}" y="${(yf + ya) / 2 - 4}" text-anchor="end" font-size="21" fill="#2b3fcf">the widest gap</text><text x="${px - 12}" y="${(yf + ya) / 2 + 20}" text-anchor="end" font-size="18" fill="#2b3fcf">where the kit is aimed</text></g>`;
   s += `</g></svg>`;
   cr.insertAdjacentHTML("beforeend", s);
   window.__peak = peak;
 })();
 
-// footnote directly under the graph: the illness itself stays difficult
-const nr0 = mkRow("chartnote", "");
-const noteEl = el("div", "chart-note", `<p class="illness">${CHART_NOTE}</p>
-  <div><div class="key"><span><i class="k-line"></i>what happened</span><span><i class="k-dots"></i>what could have happened</span><span><i class="k-gap"></i>the difference better care could make</span></div>
-  <p class="method">Curve shapes are my own sketch of how I felt, not measurements. Points 3 to 5 sit inside the 15 to 18 October stay, so their exact days are approximate. Only days I have notes for are shown.</p></div>
-  <p class="theory">The dotted line is a possible future, not a prediction. Design ethnography takes a non-predictive view of futures, aiming to imagine and open up possibilities instead of forecasting one outcome (Pink et al., 2022, p. 2).</p>`);
-noteEl.style.gridColumn = "2 / -1";
-nr0.appendChild(noteEl);
 
 
 // lanes
@@ -141,7 +135,7 @@ SENSES.forEach((sn) => {
     return `<div class="cell ${sn.states[i]}" title="${sn.name}: ${sn.states[i]}${proposed ? ", change proposed" : ""}">${proposed ? '<span class="dot nx"></span>' : ""}</div>`;
   });
 });
-tl.insertAdjacentHTML("beforeend", `<div class="sfoot"><div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span></div><p class="theory">Design lens: the senses blend into one experience instead of working alone, and design that leans mostly on sight leaves people out (Frankel et al., 2023, ch. 7.1). Design ethnography likewise treats sensory and affective experience as relevant material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, and many blue rings sit in more than one row on the same day, for example touch with taste in the ice lollies.</p></div>`);
+tl.insertAdjacentHTML("beforeend", `<div class="sfoot"><div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span></div><p class="theory">Design lens: we perceive the senses as one blended experience rather than separate layers (Frankel et al., 2023, ch. 7.1, p. 251), and multimodal features can accommodate differing sensory capabilities (ch. 7.8, pp. 284–286). Touch shapes product experience on more than one level (Ludden &amp; van Rompay, 2015), and design ethnography treats sensory and affective experience as material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, so blue rings often sit in more than one row on the same day.</p></div>`);
 
 // ---- interactions
 const band = document.getElementById("band");
@@ -192,30 +186,68 @@ $("play").addEventListener("click", async () => {
 });
 
 
-// ---- kit illustration
-$("kitart").innerHTML = `
-<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round">
-  <path d="M40 215 L110 285 L500 285 L590 215 Z" fill="#fff"/>
-  <path d="M95 215 a50 50 0 0 1 100 0" /><rect x="80" y="205" width="28" height="48" rx="8" fill="#fff"/><rect x="182" y="205" width="28" height="48" rx="8" fill="#fff"/>
-  <rect x="235" y="40" width="130" height="230" rx="14" fill="#fff"/><rect x="247" y="55" width="106" height="190" fill="#fffdf2"/>
-  <g font-size="11.5" fill="#1b1b1b" stroke="none" font-family="Archivo"><text x="256" y="85">8:00 blood test</text><text x="256" y="110">10:30 doctor's round</text><text x="256" y="135">12:00 lunch</text><rect x="250" y="146" width="100" height="22" fill="#ffe14d"/><text x="256" y="162">13:00 free time</text><text x="256" y="188">16:00 visitors</text><text x="256" y="213">21:00 lights dim</text></g>
-  <rect x="385" y="150" width="30" height="75" rx="15" fill="#fff"/><rect x="425" y="165" width="30" height="75" rx="15" fill="#fff"/>
-  <path d="M400 225 v35 M440 240 v22"/>
-  <ellipse cx="500" cy="235" rx="52" ry="24" fill="#fff"/><path d="M552 235 l60 -12"/>
-  <rect x="285" y="265" width="40" height="14" rx="3" fill="#fff"/>
-  <g fill="#2b3fcf" stroke="none" font-size="18">
-    <text x="40" y="95">headphones:</text><text x="40" y="115">own music, calm sounds</text><text x="40" y="135">(hearing)</text>
-    <text x="385" y="22">schedule screen: knowing</text><text x="385" y="42">what happens when (sight)</text>
-    <text x="480" y="108">ice lollies: cold + sweet</text><text x="480" y="128">for a sore throat (taste, touch)</text>
-    <text x="440" y="305">sleep mask: dark on demand (sight)</text>
-    <text x="110" y="320">numbing cream before needles (touch)</text>
-  </g>
-</svg>`;
+// ---- kit illustration: Clara's own drawing, loaded from images/comfort-kit.png
+// (until that file exists, a clearly marked placeholder is shown instead)
+const kitReady = new Promise((done) => {
+  const box = $("kitart");
+  const img = new Image();
+  img.alt = "Hand-drawn illustration of the Bedside Comfort Kit";
+  img.className = "kit-drawing";
+  img.onload = () => { box.innerHTML = ""; box.appendChild(img); done(); };
+  img.onerror = () => {
+    box.innerHTML = `<div class="kit-placeholder"><b>Comfort Kit drawing goes here</b><span>Save it as images/comfort-kit.png</span></div>`;
+    done();
+  };
+  img.src = "images/comfort-kit.png";
+});
 
 // ---- mediation table + PIT matrix
-$("mtable").innerHTML = `<tr><th>Component</th><th>How it mediates</th><th>PIT</th></tr>` +
-  KIT.map((k) => `<tr><td>${k.name}<div class="evid">${k.senses}</div></td><td>${k.mediation} <span class="evid">(${k.evidence})</span></td><td><span class="tagp">${k.pit}</span></td></tr>`).join("");
+$("mtable").innerHTML = `<tr><th>Component &middot; relation (Verbeek, 2015)</th><th>What it invites and inhibits</th><th>PIT (Dorrestijn &amp; Eggink, 2014)</th></tr>` +
+  KIT.map((k) => `<tr><td>${k.name}<div class="sub"><span class="tagp">${k.relation}</span> <span class="evid">${k.senses}</span></div></td><td>${k.effect}</td><td class="pitcell"><b>${k.pit.split(": ")[0]}</b><br>${k.pit.split(": ")[1]}</td></tr>`).join("");
+// ---- notes at the bottom of the page
+$("pagenotes").innerHTML = `<h3>Notes</h3>` + [
+  CHART_NOTE,
+  "Curve shapes are my own sketch of how I felt, not measurements.",
+  "The dotted line is a possible future, not a prediction. Design ethnography takes a non-predictive approach, helping to imagine, anticipate and realise possible futures instead of forecasting one outcome (Pink et al., 2022, p. 2).",
+  KIT_NOTES.join(" "),
+].map((n, k) => `<p><b>${k + 1}</b>${n}</p>`).join("");
 $("reflist").innerHTML = REFERENCES.map((r) => `<li>${r}</li>`).join("");
+
+// ---- keep every chart label inside its own calendar column, inside the chart,
+// and clear of both curves, the middle line, the points, the drawings and other labels.
+// Each label moves as little as possible from the position set in data.js.
+function fitLabels() {
+  const svg = document.querySelector(".chartrow svg");
+  const pts = [], rects = [];
+  svg.querySelectorAll(".nx path, .ac path").forEach((p) => {
+    const len = p.getTotalLength();
+    for (let l = 0; l <= len; l += 3) { const q = p.getPointAtLength(l); pts.push([q.x, q.y]); }
+  });
+  rects.push([0, MID - 1, TOTAL, 2]);
+  svg.querySelectorAll("circle").forEach((c) => { const r = +c.getAttribute("r"); rects.push([+c.getAttribute("cx") - r, +c.getAttribute("cy") - r, 2 * r, 2 * r]); });
+  svg.querySelectorAll(".sketch").forEach((g) => rects.push([+g.dataset.x, +g.dataset.y, +g.dataset.w, +g.dataset.h]));
+  svg.querySelectorAll(".gaplabel line").forEach((l) => { const b = l.getBBox(); rects.push([b.x - 6, b.y, b.width + 12, b.height]); });
+  const P = 4, M = 6;
+  svg.querySelectorAll(".fit").forEach((t) => {
+    const b = t.getBBox(), c = +t.dataset.col;
+    const lo = LEFT[c] + M, hi = LEFT[c] + CW[c] - M;
+    const ylo = Math.max(3, t.dataset.ymin != null ? +t.dataset.ymin + 3 : 3);
+    const yhi = Math.min(H - 3, t.dataset.ymax != null ? +t.dataset.ymax - 3 : H - 3);
+    const colPts = pts.filter((q) => q[0] > lo - 20 && q[0] < hi + 20);
+    const free = (x, y) => {
+      for (const [px, py] of colPts) if (px > x - P && px < x + b.width + P && py > y - P && py < y + b.height + P) return false;
+      for (const [rx, ry, rw, rh] of rects) if (rx < x + b.width + 3 && rx + rw > x - 3 && ry < y + b.height + 3 && ry + rh > y - 3) return false;
+      return true;
+    };
+    const cands = [];
+    for (let x = lo; x <= hi - b.width; x += 2) for (let y = ylo; y <= yhi - b.height; y += 2) cands.push([x, y, Math.abs(x - b.x) + 1.3 * Math.abs(y - b.y)]);
+    cands.sort((a, z) => a[2] - z[2]);
+    const hit = cands.find(([x, y]) => free(x, y));
+    if (!hit) { console.warn("no free spot for label", t.textContent); return; }
+    t.setAttribute("transform", `translate(${(hit[0] - b.x).toFixed(1)},${(hit[1] - b.y).toFixed(1)})`);
+    rects.push([hit[0], hit[1], b.width, b.height]);
+  });
+}
 
 // ---- label backgrounds in the chart (a paper-coloured box behind each label;
 // prints as one clean text layer in the PDF, unlike a stroked halo)
@@ -228,6 +260,7 @@ function labelBoxes() {
     r.setAttribute("x", b.x - 4); r.setAttribute("y", b.y + 1);
     r.setAttribute("width", b.width + 8); r.setAttribute("height", b.height - 2);
     r.setAttribute("rx", 4); r.setAttribute("fill", "#faf8f4"); r.setAttribute("fill-opacity", "0.88");
+    if (t.getAttribute("transform")) r.setAttribute("transform", t.getAttribute("transform"));
     t.parentNode.insertBefore(r, t);
   });
 }
@@ -245,4 +278,6 @@ function fit() {
 window.addEventListener("resize", fit);
 fit();
 
-document.fonts.ready.then(() => { labelBoxes(); window.__ready = true; });
+// my own drawings in the graph (if saved yet): wait for them before exporting
+const sketchReady = Promise.all([...document.querySelectorAll(".sketch image")].map((im) => new Promise((ok) => { im.addEventListener("load", ok); im.addEventListener("error", ok); })));
+Promise.all([document.fonts.ready, kitReady, sketchReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });

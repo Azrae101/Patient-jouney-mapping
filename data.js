@@ -11,7 +11,8 @@ const META = {
     "In October 2021 I was treated for infectious mononucleosis (mono) in Denmark, first by my GP and then at Odense University Hospital. Read the map as a calendar. The solid line is how I felt. The dotted line is how it could have felt if the care had let me take part instead of only wait.",
   who: "Me, 17 years old",
   where: "My GP, then Odense Universitetshospital (OUH)",
-  when: "11 to 18 October 2021, then the winter after",
+  when: "11–18 October 2021 and the winter after",
+  method: "Journey mapping (van Boeijen et al., 2020), from memory",
 };
 
 // The core contrast of the map (headline strip under the title).
@@ -203,68 +204,76 @@ const SENSES = [
 ];
 
 const WISHES = [
-  { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "being ill. Nothing the care could have changed here." },
+  { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself was the problem. It limited my senses and made me fatigued." },
   { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
   { stage: "3 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something.", but: "being ill, but also having no say in decisions and only German or boring Danish TV." },
   { stage: "4 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "no follow-up, and the only estimate was “a few months of fatigue”." },
 ];
 
-// Draft mediation theory + Product Impact Tool analysis. Check against the lecture slides.
-// PIT quadrants: force (weak/strong) x visibility of influence (apparent/hidden)
+// Comfort Kit analysis, approved 9 Dec 2026.
+// relation = human-technology relation (Ihde/Verbeek, as in the mediation theory lecture)
+// pit = Product Impact Tool quadrant and type of impact (Dorrestijn; productimpacttool.org)
 const KIT = [
   {
-    id: "headphones",
+    name: "Tablet with games",
+    senses: "Sight, hearing, touch",
+    relation: "Alterity",
+    effect: "I interact with it. Invites doing something and making choices; inhibits passive waiting.",
+    pit: "Before-the-eye: persuasion",
+  },
+  {
     name: "Headphones with own music",
     senses: "Hearing",
-    mediation: "Reduction and amplification: turns the empty quiet of the room into something chosen. Invites resting and listening.",
-    pit: "persuasive",
-    pitNote: "weak force, apparent: I choose it",
-    evidence: "Kuuse et al., 2023 (music in paediatric hospitals)",
+    relation: "Embodied",
+    effect: "I hear the room through them. Invites rest; inhibits the empty quiet. Music can support wellbeing in children’s hospitals, though Kuuse et al. (2023) review live music.",
+    pit: "To-the-hand: embodied technology",
   },
   {
-    id: "screen",
     name: "Schedule screen",
     senses: "Sight",
-    mediation: "Hermeneutic relation: makes the hospital day readable, so I know what comes next. Gives back some agency.",
-    pit: "persuasive",
-    pitNote: "weak force, apparent: information, not instruction",
-    evidence: "Heuvelmans et al., 2026 (dignity and lived experience)",
+    relation: "Hermeneutic",
+    effect: "I read my day from it. Invites preparing for tests, meals and visits; inhibits surprise.",
+    pit: "Before-the-eye: guidance",
   },
   {
-    id: "lollies",
-    name: "Flavoured ice lollies",
-    senses: "Taste, touch",
-    mediation: "Amplifies a pleasant taste and cold while reducing throat pain. Invites eating and drinking again.",
-    pit: "seductive",
-    pitNote: "weak force, hidden: pleasure pulls me in",
-    evidence: "add source",
-  },
-  {
-    id: "mask",
     name: "Sleep mask",
     senses: "Sight, touch",
-    mediation: "Reduces visual input from a lit ward and invites sleep, the thing I lost most.",
-    pit: "persuasive",
-    pitNote: "weak force, apparent: I put it on myself",
-    evidence: "Sturge et al., 2025 (mediation framework)",
+    relation: "Embodied",
+    effect: "Invites sleep, the thing I lost most; inhibits light from the ward.",
+    pit: "To-the-hand: embodied technology",
   },
   {
-    id: "cream",
-    name: "Numbing cream before needles",
+    name: "Flavoured ice lollies",
+    senses: "Taste, touch",
+    relation: "Embodied",
+    effect: "Cold and taste work directly on a sore throat. Invites eating and drinking. A design idea, not a tested claim.",
+    pit: "To-the-hand: subliminal affect",
+  },
+  {
+    name: "Numbing cream",
     senses: "Touch",
-    mediation: "Reduces the felt sensation of the needle. Works without me doing anything.",
-    pit: "decisive",
-    pitNote: "strong force, hidden: it simply works",
-    evidence: "add source",
+    relation: "Background",
+    effect: "Works without being noticed. Inhibits needle pain. A design idea, not a tested claim.",
+    pit: "Behind-the-back: background conditions",
   },
 ];
 
+// Notes printed under the table.
+const KIT_NOTES = [
+  "Framework as applied to healthcare environments by Sturge et al. (2025).",
+  "Side effects (behind-the-back): screens can keep a tired patient awake, so they need an easy off switch.",
+  "Most of the influence is weak and visible, invitations I can take or leave: persuasive rather than coercive in the terms of Tromp et al. (2011).",
+];
+
+// APA 7. Sorted alphabetically. Check items marked in the to-do checklist by hand.
 const REFERENCES = [
-  "Frankel, L., with the Sense-It! Team (Houle, A., Vasut, C., McCauley, L., King, M., Hipolito, K., Wasiak, M., Clark, D., & Bamber, A.) (2023). <i>Sense-It!: Insights into Multisensory Design</i>. eCampusOntario Pressbooks. https://ecampusontario.pressbooks.pub/sensoryaspectsofdesign/",
-  "Heuvelmans, C., Günay, A., Ludden, G., & Sturge, J. (2026). Designing for dignity: A method to explore emotional lived experiences of stigma and dignity in perinatal mental health environments. <i>DRS2026</i>, Edinburgh. https://doi.org/10.21606/drs.2026.1463",
-  "Kuuse, A. K., Paulander, A. S., & Eulau, L. (2023). Characteristics and impacts of live music interventions on health and wellbeing for children, families, and health care professionals in paediatric hospitals: A scoping review. <i>International Journal of Qualitative Studies on Health and Well-being, 18</i>(1), 2180859.",
-  "Pink, S., Fors, V., Lanzeni, D., Duque, M., Sumartojo, S., & Strengers, Y. (2022). Approach. In <i>Design ethnography: Research, responsibilities, and futures</i> (pp. 1-21). Taylor & Francis. https://doi.org/10.4324/9781003083665-1",
-  "Sturge, J., Eggink, W., Gasca, O. M., Ludden, G., & Annemans, M. (2025). Human-building-technology interactions in healthcare environments: A guiding analytical framework based on mediation theory. <i>HERD: Health Environments Research & Design Journal</i>.",
-  "Tromp, N., Hekkert, P., & Verbeek, P. P. (2011). Design for socially responsible behavior: A classification of influence based on intended user experience. <i>Design Issues, 27</i>(3), 3-19.",
-  "Verbeek, P. P. (2015). Cover story: Beyond interaction: A short introduction to mediation theory. <i>interactions, 22</i>(3), 26-31.",
+  "Dorrestijn, S., & Eggink, W. (2014). <i>Product Impact Tool workshop: Mastering affect and effect in human-product relations</i>. 9th International Conference on Design &amp; Emotion: The Colors of Care, Bogotá, Colombia.",
+  "Frankel, L., Houle, A., Vasut, C., McCauley, L., King, M., Hipolito, K., Wasiak, M., Clark, D., &amp; Bamber, A. (2023). <i>Sense-It!: Insights into multisensory design</i>. eCampusOntario Pressbooks. https://ecampusontario.pressbooks.pub/sensoryaspectsofdesign/",
+  "Kuuse, A.-K., Paulander, A.-S., &amp; Eulau, L. (2023). Characteristics and impacts of live music interventions on health and wellbeing for children, families, and health care professionals in paediatric hospitals: A scoping review. <i>International Journal of Qualitative Studies on Health and Well-being, 18</i>(1), 2180859. https://doi.org/10.1080/17482631.2023.2180859",
+  "Ludden, G. D. S., &amp; van Rompay, T. J. L. (2015). How does it feel? Exploring touch on different levels of product experience. <i>Journal of Engineering Design, 26</i>(4–6), 157–168. https://doi.org/10.1080/09544828.2015.1036011",
+  "Pink, S., Fors, V., Lanzeni, D., Duque, M., Sumartojo, S., &amp; Strengers, Y. (2022). Approach. In <i>Design ethnography: Research, responsibilities, and futures</i> (pp. 1–21). Taylor &amp; Francis. https://doi.org/10.4324/9781003083665-1",
+  "Sturge, J., Eggink, W., Martinez Gasca, O., Ludden, G., &amp; Annemans, M. (2025). Human-building-technology interactions in healthcare environments: A guiding analytical framework based on mediation theory. <i>HERD: Health Environments Research &amp; Design Journal</i>. https://doi.org/10.1177/19375867251332642",
+  "Tromp, N., Hekkert, P., &amp; Verbeek, P.-P. (2011). Design for socially responsible behavior: A classification of influence based on intended user experience. <i>Design Issues, 27</i>(3), 3–19. https://doi.org/10.1162/DESI_a_00087",
+  "van Boeijen, A., Daalhuizen, J., &amp; Zijlstra, J. (Eds.). (2020). <i>Delft design guide: Perspectives, models, approaches, methods</i> (Rev. ed.). BIS Publishers.",
+  "Verbeek, P.-P. (2015). Beyond interaction: A short introduction to mediation theory. <i>Interactions, 22</i>(3), 26–31. https://doi.org/10.1145/2751314",
 ];
