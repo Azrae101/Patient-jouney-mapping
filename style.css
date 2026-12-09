@@ -233,7 +233,7 @@ body[data-view="future"] .gapfill, body[data-view="future"] .gaplabel { opacity:
 /* "what happened": tear-off calendar pages with a spiral binding, senses at the foot of each page */
 .card.ac { position: relative; padding-top: 14px; box-shadow: 0 2px 5px rgba(0,0,0,.08); }
 .card.ac::before { content: ""; position: absolute; left: 14px; right: 14px; top: -6px; height: 12px;
-  background: radial-gradient(circle at 6px 6px, transparent 2.6px, #6f6a60 2.8px, #6f6a60 4.4px, transparent 4.6px) 0 0 / 20px 12px repeat-x; }
+  background: radial-gradient(circle at 10px 6px, var(--paper) 2.6px, #6f6a60 2.8px, #6f6a60 4.4px, transparent 4.6px) 0 0 / 20px 12px space no-repeat; }
 .card .sicons { margin-top: 8px; gap: 5px; }
 .card .si { width: 25px; height: 25px; }
 .card .si svg { width: 17px; height: 17px; }
@@ -356,3 +356,14 @@ body:not(.export) .zoomable { cursor: zoom-in; }
 #girl.blueprint #mouthSmile, #girl.blueprint #mouthFlat { stroke-dasharray: none; }
 .seg button, .play, .hint { white-space: nowrap; }
 .controls { gap: 10px; }
+
+/* ===== post-its sway gently on hover, as if hanging from their tape ===== */
+@keyframes sway {
+  0%, 100% { transform: rotate(calc(var(--sway, .6deg) * -1)); }
+  50% { transform: rotate(var(--sway, .6deg)); }
+}
+body:not(.export) .sway { transform-origin: 50% 0; transition: box-shadow .25s, transform .25s; }
+body:not(.export) .sway:hover { animation: sway 3.6s ease-in-out infinite; box-shadow: 0 6px 16px rgba(0,0,0,.18); z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  body:not(.export) .sway:hover { animation: none; transform: rotate(-1deg); }
+}

@@ -8,7 +8,7 @@ const CONFIG = {
 const META = {
   title: "Two paths through mono",
   subtitle:
-    "In October 2021 I was treated for infectious mononucleosis (mono) in Denmark, first by my GP and then at Odense University Hospital. Read the map as a calendar. The solid line is how I felt. The dotted line is how it could have felt if the care had let me take part instead of only waiting.",
+    "In October 2021 I was treated for infectious mononucleosis (mono) in Denmark, first by my GP and then at Odense University Hospital.",
   who: "Me, 17 years old",
   where: "My GP, then Odense Universitetshospital (OUH)",
   when: "11–18 October 2021 and the winter after",

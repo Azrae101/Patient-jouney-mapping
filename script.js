@@ -6,7 +6,7 @@ if (/export/.test(location.search)) document.body.classList.add("export");
 // ---- header
 $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memory by ${CONFIG.name}` : "a patient journey, mapped from memory";
 $("title").innerHTML = META.title.replace("mono", "<mark>mono</mark>");
-$("lede").textContent = META.subtitle;
+$("lede").innerHTML = `${META.subtitle}<br>Interactive version: <a href="${SITE_URL}">${SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</a>`;
 $("meta").innerHTML = [["Who", META.who], ["Where", META.where], ["When", META.when], ["Method", META.method]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 const side = (k) => { const c = CONTRAST[k]; return `<div class="side ${k}"><p class="side-label">${c.label}</p><h2>${c.title}</h2><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul></div>`; };
 $("contrast").innerHTML = side("actual") + `<div class="arrow" aria-hidden="true">&rarr;</div>` + side("future");
@@ -204,16 +204,6 @@ cellsFor(ar, (c, i) => {
 const nr = mkRow("lane", "What could have happened");
 cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx">${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}<p>${c.future.text}</p><div class="tags">${c.future.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>`);
 
-// the cards sink and rise with the two lines (up is better),
-// so the gap between the two paths shows across the page
-{
-  const SINK = 46;
-  const nowV = COLS.map((_, i) => interp(CURVE_NOW, i + 0.5)), nextV = COLS.map((_, i) => interp(CURVE_NEXT, i + 0.5));
-  const nHi = Math.max(...nowV), nLo = Math.min(...nowV), fHi = Math.max(...nextV), fLo = Math.min(...nextV);
-  ar.querySelectorAll(".c").forEach((d, i) => { d.style.paddingTop = `${7 + ((nHi - nowV[i]) / (nHi - nLo)) * SINK}px`; });
-  nr.querySelectorAll(".c").forEach((d, i) => { d.style.paddingTop = `${7 + ((fHi - nextV[i]) / (fHi - fLo)) * SINK}px`; });
-}
-
 // wishes and barriers, one sticky per stage
 const wr = mkRow("wishrow", "What I wanted<small>and what stopped me</small>");
 WISHES.forEach((w, k) => {
@@ -313,7 +303,10 @@ function openZoom(note) {
 }
 function closeZoom() { zoom.hidden = true; }
 zoom.addEventListener("click", (e) => { if (e.target === zoom || e.target.closest(".zoomclose")) closeZoom(); });
-document.querySelectorAll(".sticky, .card.nx").forEach((n) => { n.classList.add("zoomable"); });
+// wide notes sway less, so their corners move about as much as a small note's
+document.querySelectorAll(".sticky, .card.nx, .card.ac").forEach((n) => n.classList.add("zoomable"));
+// all notes sway gently on hover; the "what happened" pages hang from their spiral binding
+document.querySelectorAll(".sticky, .card.nx, .card.ac").forEach((n) => { n.classList.add("sway"); n.style.setProperty("--sway", `${Math.min(0.9, 170 / n.offsetWidth).toFixed(2)}deg`); });
 tl.addEventListener("click", (e) => {
   const n = e.target.closest(".zoomable"); if (n) { stopPlay(); openZoom(n); return; }
   if (e.target.closest(".chartrow")) return;
