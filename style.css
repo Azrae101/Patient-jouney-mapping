@@ -101,13 +101,13 @@ mark { background: linear-gradient(transparent 62%, #ffe14d 62%); color: inherit
 /* lanes */
 .lane .c { padding-top: 7px; padding-bottom: 7px; }
 .lane { border-bottom: 1px solid var(--line); }
-.card { padding: 8px 11px 9px; border-radius: 4px; height: 100%; font-size: 13px; line-height: 1.38; }
+.card { padding: 7px 11px 8px; border-radius: 4px; height: 100%; font-size: 13px; line-height: 1.38; }
 .card p { margin: 0; }
-.card.ac { background: #fff; border-left: 3px solid var(--ink); }
+.card.ac { background: #fff; border: 1.5px solid var(--ink); }
 .card .badge { float: left; display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 1.5px solid var(--ink); border-radius: 50%; font-size: 11px; font-weight: 800; background: #fff; margin: 0 7px 2px 0; }
 .card .touch { margin-top: 6px; color: var(--muted); font-size: 12px; }
 .card .touch b, .card .care b { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; margin-bottom: 1px; }
-.card .care { margin-top: 7px; padding: 4px 8px 5px; background: #fbe9e3; border-left: 3px solid var(--red); font-size: 12.5px; }
+.card .care { margin-top: 7px; padding: 4px 8px 5px; background: #fbe9e3; border-radius: 3px; font-size: 12.5px; }
 .card .care b { color: var(--red-ink); }
 .card.nx { background: var(--blue-soft); border: 1.5px dashed var(--blue); }
 .card.nx p { font-family: "Caveat", cursive; color: var(--blue); font-size: 19.5px; line-height: 1.04; }
@@ -208,3 +208,41 @@ body[data-view="future"] .gapfill, body[data-view="future"] .gaplabel { opacity:
 .pagenotes p b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1.2px solid #888; font-size: 9.5px; margin-right: 6px; vertical-align: 1px; color: #555; }
 
 .pagenotes a { color: #2b3fcf; text-decoration: none; }
+
+/* ===== sense icons (versions B and C) ===== */
+.senseicons .c { padding-top: 5px; padding-bottom: 4px; }
+.senseicons .lab { padding-top: 9px; }
+.sicons { display: flex; gap: 6px; }
+.si { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: #ece8df; }
+.si svg { width: 20px; height: 20px; }
+.si.reduced { background: var(--red); color: #fff; }
+.si.uncomfortable { background: #f0b44c; }
+.si.returning { background: #a8c9a0; }
+.si.fine { background: #ece8df; color: #8f897d; }
+.si.prop { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4.5px var(--blue); }
+.snames { display: inline-flex; gap: 12px; margin-left: 6px; }
+.snames > span { display: inline-flex; align-items: center; gap: 3px; text-transform: capitalize; }
+.snames svg { width: 15px; height: 15px; }
+
+/* ===== version B: two paths ===== */
+.v-b .lane .c { display: flex; flex-direction: column; }
+.v-b .lane .card { height: auto; }
+.v-b .lane:first-of-type .c { justify-content: flex-end; }
+.v-b .lane + .chartrow { border-top: 1px solid var(--line); }
+
+/* ===== version C: patient chart ===== */
+.v-c .page { background: #fbfaf6; }
+/* patient details as a hospital wristband */
+.v-c .meta { border: 1.5px solid #c9c3b6; border-radius: 99px; background: #fff; padding: 2px 30px 6px 78px; position: relative; justify-content: space-between; }
+.v-c .meta::before { content: ""; position: absolute; left: 26px; top: 50%; transform: translateY(-50%); width: 38px; height: 24px;
+  background: repeating-linear-gradient(90deg, #1b1b1b 0 2px, transparent 2px 4px, #1b1b1b 4px 5px, transparent 5px 8px, #1b1b1b 8px 11px, transparent 11px 13px); }
+/* handwritten notes taped on */
+.v-c .card.nx, .v-c .contrast .side.future, .v-c .sticky { position: relative; }
+.v-c .card.nx::before, .v-c .contrast .side.future::before, .v-c .sticky::before {
+  content: ""; position: absolute; top: -8px; left: 50%; width: 64px; height: 16px; margin-left: -32px;
+  background: rgba(214, 200, 160, .55); transform: rotate(-2deg); box-shadow: 0 0 1px rgba(0,0,0,.08); }
+.v-c .card.nx { background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.v-c .lane .c:nth-child(odd) .card.nx { transform: rotate(-0.5deg); }
+.v-c .lane .c:nth-child(even) .card.nx { transform: rotate(0.5deg); }
+.v-c .card.ac { border: 1px solid #c9c3b6; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.v-c .contrast .side.future { background: #fff; border: 0; box-shadow: 0 1px 5px rgba(0,0,0,.12); }

@@ -1,6 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 if (/export/.test(location.search)) document.body.classList.add("export");
+// design version: ?v=a (calendar), ?v=b (two paths), ?v=c (patient chart)
+const V = /^[abc]$/.test(new URLSearchParams(location.search).get("v") || "") ? new URLSearchParams(location.search).get("v") : "a";
+document.body.classList.add("v-" + V);
 
 // ---- header
 $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memory by ${CONFIG.name}` : "a patient journey, mapped from memory";
@@ -20,7 +23,7 @@ const LEFT = [0];
 CW.forEach((w, i) => LEFT.push(LEFT[i] + w));
 const NC = COLW.length;
 const X = (x) => { const i = Math.min(Math.floor(x), NC - 1); return LEFT[i] + (x - i) * CW[i]; };
-const H = 198, MID = 99, AMP = 80;
+const H = { a: 198, b: 212, c: 218 }[V], MID = H / 2, AMP = H * 0.404;
 const Y = (v) => MID - v * AMP;
 const interp = (pts, x) => {
   for (let i = 0; i < pts.length - 1; i++) {
@@ -66,6 +69,9 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   const next = CURVE_NEXT.map((p) => [X(p.x), Y(p.y)]);
   let s = `<svg viewBox="0 0 ${TOTAL} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">`;
   s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(43,63,207,.07)"/><rect width="2" height="6" fill="rgba(43,63,207,.26)"/></pattern><clipPath id="reveal"><rect id="revealRect" x="-10" y="-60" width="${TOTAL + 20}" height="${H + 120}"/></clipPath></defs>`;
+  if (V === "c") { // chart paper, like a patient's observation chart
+    s += `<defs><pattern id="gridpaper" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#e3ddcf" stroke-width="0.8"/></pattern></defs><rect x="0" y="0" width="${TOTAL}" height="${H}" fill="url(#gridpaper)"/>`;
+  }
   s += `<rect id="band" x="0" y="-60" width="0" height="${H + 120}" fill="rgba(255,225,77,.18)"/>`;
   // above the middle line = feeling good (green tint), below = feeling bad (red tint)
   s += `<rect x="0" y="0" width="${TOTAL}" height="${MID}" fill="rgba(120,170,110,.07)"/><rect x="0" y="${MID}" width="${TOTAL}" height="${H - MID}" fill="rgba(201,85,58,.06)"/>`;
@@ -115,6 +121,17 @@ cellsFor(ar, (c, i) => {
 const nr = mkRow("lane", "What could have happened");
 cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx">${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}<p>${c.future.text}</p><div class="tags">${c.future.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>`);
 
+// version B: "could have happened" above the graph, "what happened" below it,
+// and the cards sink and rise with the two lines, so the gap opens across the page
+if (V === "b") {
+  tl.insertBefore(nr, cr);
+  const SINK = 46;
+  const nowV = COLS.map((_, i) => interp(CURVE_NOW, i + 0.5)), nextV = COLS.map((_, i) => interp(CURVE_NEXT, i + 0.5));
+  const nHi = Math.max(...nowV), nLo = Math.min(...nowV), fHi = Math.max(...nextV), fLo = Math.min(...nextV);
+  ar.querySelectorAll(".c").forEach((d, i) => { d.style.paddingTop = `${7 + ((nHi - nowV[i]) / (nHi - nLo)) * SINK}px`; });
+  nr.querySelectorAll(".c").forEach((d, i) => { d.style.paddingBottom = `${7 + ((nextV[i] - fLo) / (fHi - fLo)) * SINK}px`; });
+}
+
 // wishes and barriers, one sticky per stage
 const wr = mkRow("wishrow", "What I wanted<small>and what stopped me</small>");
 WISHES.forEach((w, k) => {
@@ -124,17 +141,32 @@ WISHES.forEach((w, k) => {
   wr.appendChild(d);
 });
 
-// senses heatmap
+// senses: heatmap rows (version A) or a row of sense icons per day (B and C)
+const ICON = {
+  sight: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+  hearing: '<path d="M7.5 9.5a4.5 4.5 0 0 1 9 0c0 3.2-3.2 4-3.2 7a2.8 2.8 0 0 1-5.1 1.6"/><path d="M10.4 10a1.6 1.6 0 1 1 3.2 0"/>',
+  smell: '<path d="M12.5 4c-.6 4.6-3.6 8.4-3.6 11.3 0 1.4 1.2 2.4 2.6 2.4"/><path d="M11.5 17.7c.8.9 2.4.9 3.2 0"/><path d="M7.5 17.2c.6-.5 1.4-.8 1.4-.8M16.5 17.2c-.6-.5-1.4-.8-1.4-.8"/>',
+  taste: '<path d="M4 11.2c3.5 3.4 12.5 3.4 16 0"/><path d="M4 11.2c3.5-2 12.5-2 16 0"/><path d="M10 13.6c0 3.2 4 3.2 4 0"/>',
+  touch: '<path d="M8.5 13V6.4a1.4 1.4 0 0 1 2.8 0V11V5a1.4 1.4 0 0 1 2.8 0v6V6.6a1.4 1.4 0 0 1 2.8 0v7.6a5.8 5.8 0 0 1-5.8 5.8h-.6a5 5 0 0 1-4-2l-2.8-3.7a1.4 1.4 0 0 1 2.2-1.7l2.6 2.6"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+if (V !== "a") {
+  const r = mkRow("senseicons", "Senses<small>day by day</small>");
+  cellsFor(r, (c, i) => `<div class="sicons">${SENSES.map((sn) => {
+    const st = sn.states[i], prop = !c.empty && c.future.tags.includes(sn.name);
+    return `<span class="si ${st}${prop ? " prop" : ""}" title="${sn.name}: ${st}${prop ? ", change proposed" : ""}">${icon(sn.name)}</span>`;
+  }).join("")}</div>`);
+}
 const hdr = mkRow("sensesrow", "Senses<small>day by day</small>");
 hdr.style.display = "none";
-SENSES.forEach((sn) => {
+if (V === "a") SENSES.forEach((sn) => {
   const r = mkRow("sensesrow", sn.name);
   cellsFor(r, (c, i) => {
     const proposed = !c.empty && c.future.tags.includes(sn.name);
     return `<div class="cell ${sn.states[i]}" title="${sn.name}: ${sn.states[i]}${proposed ? ", change proposed" : ""}">${proposed ? '<span class="dot nx"></span>' : ""}</div>`;
   });
 });
-tl.insertAdjacentHTML("beforeend", `<div class="sfoot"><div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span></div><p class="theory">Design lens: we perceive the senses as one blended experience rather than separate layers (Frankel et al., 2023, ch. 7.1, p. 251), and multimodal features can accommodate differing sensory capabilities (ch. 7.8, pp. 284–286). Touch shapes product experience on more than one level (Ludden &amp; van Rompay, 2015), and design ethnography treats sensory and affective experience as material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, so blue rings often sit in more than one row on the same day.</p></div>`);
+tl.insertAdjacentHTML("beforeend", `<div class="sfoot"><div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span>${V === "a" ? "" : `<span class="snames">${SENSES.map((sn) => `<span>${icon(sn.name)}${sn.name}</span>`).join("")}</span>`}</div><p class="theory">Design lens: we perceive the senses as one blended experience rather than separate layers (Frankel et al., 2023, ch. 7.1, p. 251), and multimodal features can accommodate differing sensory capabilities (ch. 7.8, pp. 284–286). Touch shapes product experience on more than one level (Ludden &amp; van Rompay, 2015), and design ethnography treats sensory and affective experience as material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, so ${V === "a" ? "blue rings often sit in more than one row on the same day" : "one day often has blue rings on more than one sense"}.</p></div>`);
 
 // ---- interactions
 const band = document.getElementById("band");
@@ -190,7 +222,7 @@ $("play").addEventListener("click", async () => {
 const kitReady = new Promise((done) => {
   const box = $("kitart");
   const img = new Image();
-  img.alt = "Hand-drawn illustration of the Bedside Comfort Kit";
+  img.alt = "Hand-drawn illustration of the Comfort Kit";
   img.className = "kit-drawing";
   img.onload = () => { box.innerHTML = ""; box.appendChild(img); done(); };
   img.onerror = () => {

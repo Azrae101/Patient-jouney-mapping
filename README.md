@@ -2,7 +2,7 @@
 
 A patient journey map of my treatment for infectious mononucleosis (mono) in October 2021, made as an interactive A3 poster.
 
-The calendar compares two lines. The solid line shows how I felt. The dotted line shows how it could have felt if the care had let me take part. The hatched area between them marks where better care could have made a difference. Below the calendar are a sensory heatmap and my sensory product, the Bedside Comfort Kit, with its mediation and Product Impact Tool analysis.
+The calendar compares two lines. The solid line shows how I felt. The dotted line shows how it could have felt if the care had let me take part. The hatched area between them marks where better care could have made a difference. Below the calendar are a sensory heatmap and my sensory product, the Comfort Kit, with its mediation and Product Impact Tool analysis.
 
 **Live version:** https://azrae101.github.io/Patient-jouney-mapping/
 
