@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Two paths through mono</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="stylesheet" href="fonts/fonts.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -21,9 +24,10 @@
             <div class="seg" id="seg">
               <button data-v="both" class="on">Both</button>
               <button data-v="actual">What happened</button>
-              <button data-v="future">What could have happened</button>
+              <button data-v="future">Could have happened</button>
             </div>
             <button id="play" class="play">&#9654; Play</button>
+            <span class="hint">click any day</span>
           </div>
         </div>
         <h1 id="title"></h1>
@@ -36,6 +40,7 @@
     <section id="timeline" class="tl" aria-label="Calendar of the journey"></section>
 
     <div class="bottom">
+      <div class="kitwrap">
       <section class="kit-text">
         <h2 class="big"><span class="hand kicker">my sensory product</span>The <mark>Comfort Kit</mark></h2>
         <p>Handed to young patients when they are admitted. It targets the widest gap on the calendar: the hospital stay, when I could not do anything and had no say.</p>
@@ -44,6 +49,8 @@
       </section>
 
       <section class="kit-art" id="kitart" aria-label="Illustration of the Comfort Kit"></section>
+      <p class="theory kitlens" id="kitlens"></p>
+      </div>
 
       <section class="why">
         <h2>Why it works: mediation and product impact</h2>

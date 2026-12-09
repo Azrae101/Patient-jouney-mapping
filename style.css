@@ -209,7 +209,7 @@ body[data-view="future"] .gapfill, body[data-view="future"] .gaplabel { opacity:
 
 .pagenotes a { color: #2b3fcf; text-decoration: none; }
 
-/* ===== sense icons (versions B and C) ===== */
+/* ===== sense icons ===== */
 .senseicons .c { padding-top: 5px; padding-bottom: 4px; }
 .senseicons .lab { padding-top: 9px; }
 .sicons { display: flex; gap: 6px; }
@@ -224,25 +224,119 @@ body[data-view="future"] .gapfill, body[data-view="future"] .gaplabel { opacity:
 .snames > span { display: inline-flex; align-items: center; gap: 3px; text-transform: capitalize; }
 .snames svg { width: 15px; height: 15px; }
 
-/* ===== version B: two paths ===== */
-.v-b .lane .c { display: flex; flex-direction: column; }
-.v-b .lane .card { height: auto; }
-.v-b .lane:first-of-type .c { justify-content: flex-end; }
-.v-b .lane + .chartrow { border-top: 1px solid var(--line); }
+.lane .c { display: flex; flex-direction: column; }
+.lane .card { height: auto; }
+.lane + .chartrow { border-top: 1px solid var(--line); }
 
-/* ===== version C: patient chart ===== */
-.v-c .page { background: #fbfaf6; }
-/* patient details as a hospital wristband */
-.v-c .meta { border: 1.5px solid #c9c3b6; border-radius: 99px; background: #fff; padding: 2px 30px 6px 78px; position: relative; justify-content: space-between; }
-.v-c .meta::before { content: ""; position: absolute; left: 26px; top: 50%; transform: translateY(-50%); width: 38px; height: 24px;
-  background: repeating-linear-gradient(90deg, #1b1b1b 0 2px, transparent 2px 4px, #1b1b1b 4px 5px, transparent 5px 8px, #1b1b1b 8px 11px, transparent 11px 13px); }
-/* handwritten notes taped on */
-.v-c .card.nx, .v-c .contrast .side.future, .v-c .sticky { position: relative; }
-.v-c .card.nx::before, .v-c .contrast .side.future::before, .v-c .sticky::before {
-  content: ""; position: absolute; top: -8px; left: 50%; width: 64px; height: 16px; margin-left: -32px;
-  background: rgba(214, 200, 160, .55); transform: rotate(-2deg); box-shadow: 0 0 1px rgba(0,0,0,.08); }
-.v-c .card.nx { background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.v-c .lane .c:nth-child(odd) .card.nx { transform: rotate(-0.5deg); }
-.v-c .lane .c:nth-child(even) .card.nx { transform: rotate(0.5deg); }
-.v-c .card.ac { border: 1px solid #c9c3b6; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-.v-c .contrast .side.future { background: #fff; border: 0; box-shadow: 0 1px 5px rgba(0,0,0,.12); }
+/* ===== calendar pages: spiral binding, taped notes ===== */
+/* "what happened": tear-off calendar pages with a spiral binding, senses at the foot of each page */
+.card.ac { position: relative; padding-top: 14px; box-shadow: 0 2px 5px rgba(0,0,0,.08); }
+.card.ac::before { content: ""; position: absolute; left: 14px; right: 14px; top: -6px; height: 12px;
+  background: radial-gradient(circle at 6px 6px, transparent 2.6px, #6f6a60 2.8px, #6f6a60 4.4px, transparent 4.6px) 0 0 / 20px 12px repeat-x; }
+.card .sicons { margin-top: 8px; gap: 5px; }
+.card .si { width: 25px; height: 25px; }
+.card .si svg { width: 17px; height: 17px; }
+/* "could have happened": handwritten plans, taped on */
+.card.nx { background: #fff; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.card.nx::before { content: ""; position: absolute; top: -8px; left: 50%; width: 64px; height: 16px; margin-left: -32px; background: rgba(214, 200, 160, .55); transform: rotate(-2deg); }
+.lane .c:nth-child(odd) .card.nx { transform: rotate(-0.5deg); }
+.lane .c:nth-child(even) .card.nx { transform: rotate(0.5deg); }
+.card.nx .kitmark { z-index: 1; }
+
+/* ===== interactions (screen only) ===== */
+.hint { font-size: 12.5px; color: var(--muted); }
+body:not(.export) .tl .c[data-col], body:not(.export) .chartrow svg { cursor: pointer; }
+.tl .c[data-col]:focus-visible { outline: 3px solid #ffe14d; outline-offset: -3px; }
+.c.kithl { background: rgba(255, 225, 77, 0.28); }
+
+/* day panel */
+.drawer { position: fixed; top: 0; right: 0; width: min(560px, 94vw); height: 100vh; overflow-y: auto; z-index: 20;
+  background: var(--paper); box-shadow: -8px 0 30px rgba(0,0,0,.18); padding: 22px 28px 28px; font-size: 15px; line-height: 1.45;
+  transform: translateX(105%); transition: transform .28s ease; }
+.drawer.open { transform: none; }
+.drawer h3 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.drawer p { margin: 0; }
+.dr-top { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.dr-stage { font-weight: 700; background: #e3dccb; border-radius: 4px; padding: 3px 9px; }
+.dr-count { color: var(--muted); margin-right: auto; }
+.dr-x { font-size: 28px; line-height: 1; border: 0; background: none; cursor: pointer; padding: 0 4px; }
+.dr-date { font-size: 40px; margin: 12px 0 8px; display: flex; align-items: center; gap: 10px; }
+.dr-date .chip { font-size: 13px; font-weight: 600; background: #fff; border: 1.5px solid var(--ink); border-radius: 99px; padding: 1px 10px; }
+.dr-feel { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; }
+.dr-now { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.dr-now b { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 50%; font-size: 12px; }
+.dr-next { font-family: "Caveat", cursive; color: var(--blue); font-size: 22px; }
+.dr-gap { color: var(--muted); font-size: 13px; }
+.dr-ac .care { margin-top: 10px; padding: 7px 11px; background: #fbe9e3; border-radius: 4px; font-size: 14px; }
+.dr-ac .care b, .dr-ac .touch b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--red-ink); }
+.dr-ac .touch { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.dr-ac .touch b { color: var(--muted); }
+.dr-nx { background: #fff; border: 1.5px dashed var(--blue); border-radius: 6px; padding: 2px 14px 12px; margin-top: 16px; }
+.dr-nx h3 { display: flex; align-items: center; gap: 8px; }
+.dr-nx .kitmark { position: static; }
+.dr-nx p { color: var(--blue); font-size: 24px; line-height: 1.12; }
+.dr-senses ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dr-senses li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.dr-senses li b { text-transform: capitalize; margin-right: 4px; }
+.dr-senses em { color: var(--blue); font-style: normal; }
+.dr-wish p { background: var(--note); padding: 10px 14px; font-size: 14px; }
+.dr-wish .but { font-family: "Caveat", cursive; color: var(--red-ink); font-size: 20px; line-height: 1.05; }
+.dr-nav { display: flex; justify-content: space-between; margin-top: 22px; }
+.dr-nav button { font: inherit; font-size: 14px; font-weight: 600; border: 1.5px solid var(--ink); background: #fff; border-radius: 99px; padding: 6px 16px; cursor: pointer; }
+.dr-nav button:disabled { opacity: .3; cursor: default; }
+
+/* graph tooltip */
+.tip { position: fixed; z-index: 15; pointer-events: none; background: #fff; border: 1.5px solid var(--ink); border-radius: 6px;
+  padding: 7px 11px; font-size: 13px; line-height: 1.35; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 280px; }
+.tip[hidden], .drawer[hidden] { display: none; }
+.tip .t-now { font-weight: 600; }
+.tip .t-next { font-family: "Caveat", cursive; color: var(--blue); font-size: 18px; line-height: 1.1; }
+.tip .t-gap { color: var(--muted); font-size: 12px; }
+@media print { .drawer, .tip { display: none !important; } }
+
+/* ===== senses key, directly below the senses ===== */
+.skeyrow { padding: 4px 0 2px; }
+.skeyrow.below { padding-left: var(--label); }
+.skeyrow .skey { grid-column: 2 / -1; padding-left: 6px; }
+.skey { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 12.5px; color: #333; }
+.skey > b { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 2px; }
+.skey > span { display: inline-flex; align-items: center; gap: 6px; }
+.skey .k { display: inline-block; width: 15px; height: 15px; border-radius: 3px; }
+.skey.round .k { border-radius: 50%; width: 16px; height: 16px; }
+.skey .k.reduced { background: var(--red); }
+.skey .k.uncomfortable { background: #f0b44c; }
+.skey .k.fine { background: #ece8df; border: 1px solid #d6d0c3; }
+.skey .k.returning { background: #a8c9a0; }
+.skey .dot { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); display: inline-block; }
+.skey .snames { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--line); gap: 14px; }
+.sfoot.solo { display: block; padding-left: var(--label); margin-top: 4px; }
+.sfoot.solo .theory { max-width: 1500px; }
+.sfoot:not(.solo) { grid-template-columns: 860px 1fr; gap: 36px; }
+.skeyrow { padding: 2px 0 0; }
+
+.skey { gap: 4px 14px; }
+
+/* Comfort Kit text + drawing, with the design lens paragraph underneath both */
+.bottom { grid-template-columns: 726px 1fr 680px; }
+.kitwrap { display: grid; grid-template-columns: 430px 260px; grid-template-rows: 1fr auto; column-gap: 36px; row-gap: 8px; min-height: 0; }
+.kitwrap .kitlens { grid-column: 1 / -1; }
+.sfoot:not(.solo) { display: block; }
+.kit-placeholder { height: 200px; }
+.kit-drawing { max-height: 220px; }
+.bottom { grid-template-columns: 780px 1fr 680px; }
+.kitwrap { grid-template-columns: 480px 264px; }
+
+/* ===== where I was: the road under the graph ===== */
+.roadrow { border-bottom: 1px solid var(--line); }
+.roadrow svg { grid-column: 2 / -1; width: 100%; height: auto; display: block; overflow: visible; margin: 6px 0; }
+
+/* ===== post-it zoom ===== */
+body:not(.export) .zoomable { cursor: zoom-in; }
+.zoom { position: fixed; inset: 0; z-index: 30; background: rgba(27, 27, 27, .45); display: grid; place-items: center; }
+.zoom[hidden] { display: none; }
+.zoombox { position: relative; }
+.zoomnote > * { margin: 0 !important; transform: none !important; cursor: default; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.zoomclose { position: absolute; top: -20px; right: -20px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: #d63a2f; color: #fff; font-size: 30px; line-height: 44px; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.zoomclose:hover { background: #b52b21; }
+@media print { .zoom { display: none !important; } }

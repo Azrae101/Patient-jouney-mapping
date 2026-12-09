@@ -1,9 +1,7 @@
+const SHIRT = "#ffe14d", INK = "#1b1b1b", SKIN = "#fde3cf", HAIR = "#f1d27b", HAIR_D = "#c99f45", JEANS = "#4d6fa8";
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 if (/export/.test(location.search)) document.body.classList.add("export");
-// design version: ?v=a (calendar), ?v=b (two paths), ?v=c (patient chart)
-const V = /^[abc]$/.test(new URLSearchParams(location.search).get("v") || "") ? new URLSearchParams(location.search).get("v") : "a";
-document.body.classList.add("v-" + V);
 
 // ---- header
 $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memory by ${CONFIG.name}` : "a patient journey, mapped from memory";
@@ -23,7 +21,7 @@ const LEFT = [0];
 CW.forEach((w, i) => LEFT.push(LEFT[i] + w));
 const NC = COLW.length;
 const X = (x) => { const i = Math.min(Math.floor(x), NC - 1); return LEFT[i] + (x - i) * CW[i]; };
-const H = { a: 198, b: 212, c: 218 }[V], MID = H / 2, AMP = H * 0.404;
+const H = 200, MID = H / 2, AMP = H * 0.404;
 const Y = (v) => MID - v * AMP;
 const interp = (pts, x) => {
   for (let i = 0; i < pts.length - 1; i++) {
@@ -69,14 +67,9 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   const next = CURVE_NEXT.map((p) => [X(p.x), Y(p.y)]);
   let s = `<svg viewBox="0 0 ${TOTAL} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">`;
   s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(43,63,207,.07)"/><rect width="2" height="6" fill="rgba(43,63,207,.26)"/></pattern><clipPath id="reveal"><rect id="revealRect" x="-10" y="-60" width="${TOTAL + 20}" height="${H + 120}"/></clipPath></defs>`;
-  if (V === "c") { // chart paper, like a patient's observation chart
-    s += `<defs><pattern id="gridpaper" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#e3ddcf" stroke-width="0.8"/></pattern></defs><rect x="0" y="0" width="${TOTAL}" height="${H}" fill="url(#gridpaper)"/>`;
-  }
   s += `<rect id="band" x="0" y="-60" width="0" height="${H + 120}" fill="rgba(255,225,77,.18)"/>`;
-  // above the middle line = feeling good (green tint), below = feeling bad (red tint)
-  s += `<rect x="0" y="0" width="${TOTAL}" height="${MID}" fill="rgba(120,170,110,.07)"/><rect x="0" y="${MID}" width="${TOTAL}" height="${H - MID}" fill="rgba(201,85,58,.06)"/>`;
   for (let i = 1; i < NC; i++) s += `<line x1="${LEFT[i]}" x2="${LEFT[i]}" y1="0" y2="${H}" stroke="#d9d5cc" stroke-dasharray="3 5"/>`;
-  s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#8f897d" stroke-width="1.4"/>`;
+  s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#8f897d" stroke-width="1.2" stroke-dasharray="7 5"/>`;
   s += `<text x="8" y="${MID - 8}" font-family="Archivo" font-size="11.5" font-weight="700" fill="#4f7a45" class="fit" data-col="0" data-ymax="${MID}">+ positive</text>`;
   s += `<text x="8" y="${MID + 18}" font-family="Archivo" font-size="11.5" font-weight="700" fill="#a8452c" class="fit" data-col="0" data-ymin="${MID}">− negative</text>`;
   s += `<g clip-path="url(#reveal)">`;
@@ -108,28 +101,106 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   window.__peak = peak;
 })();
 
+// ---- me: a 17-year-old Danish girl with long blonde hair, walking the solid line during Play
+// limbs swing with SMIL (paused, in a neutral pose, whenever she is not walking)
+const GIRL_X0 = 34, STEP = "0.72s";
+function swing(deg, cx, cy, phase = 0) {
+  const v = phase ? `0;${-deg};0;${deg};0` : `0;${deg};0;${-deg};0`;
+  return `<animateTransform attributeName="transform" type="rotate" values="${v.split(";").map((d) => `${d} ${cx} ${cy}`).join(";")}" dur="${STEP}" repeatCount="indefinite"/>`;
+}
+function girl() {
+  const leg = (dark, phase) => `<g>${swing(24, 0, -24, phase)}<path d="M0 -24 L0.6 -4" stroke="${dark ? "#3b5688" : JEANS}" stroke-width="5.6" stroke-linecap="round"/><path d="M-2 -1.6 q0 -2.8 3 -2.8 h2.8 q2.6 0 2.6 2.8 z" fill="#fff" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+  const arm = (dark, phase) => `<g>${swing(30, 0, -43, phase)}<path d="M0 -43 L0.4 -30" stroke="${dark ? "#e6c63e" : SHIRT}" stroke-width="4.8" stroke-linecap="round"/><path d="M0 -43 L0.4 -30" stroke="${INK}" stroke-width="0.9" stroke-opacity=".35" fill="none"/><circle cx="0.5" cy="-28.4" r="2.3" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/></g>`;
+  return `<g id="girl" pointer-events="none"><g class="girlbody">` +
+    `<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0;0 -1.4;0 0" dur="${STEP}" repeatCount="indefinite"/>` +
+    `<ellipse cx="1" cy="0.5" rx="11" ry="2.2" fill="#000" fill-opacity=".12"/>` +
+    // long hair behind the back, bouncing a little as she walks
+    `<g>${swing(4, 0, -56)}<path d="M-7.6 -55 C-12.5 -46 -12 -35 -9.2 -27.5 C-6.8 -28.2 -4.4 -30 -3 -33 C-3.8 -39 -2.6 -46 -0.5 -51 Z" fill="${HAIR}" stroke="${HAIR_D}" stroke-width="1"/>` +
+    `<path d="M-8.6 -48 C-9.8 -42 -9.4 -36 -7.6 -31 M-5.6 -50 C-6.6 -44 -6.2 -38 -4.8 -33.5" fill="none" stroke="${HAIR_D}" stroke-width=".8" stroke-linecap="round"/></g>` +
+    leg(true, 1) + arm(true, 0) +
+    // jumper and neck
+    `<rect x="-1.6" y="-49" width="4.2" height="5" fill="${SKIN}"/>` +
+    `<path d="M-6.4 -41 Q-6.6 -46 -2 -46 H3.6 Q7.4 -46 7.2 -41 L7 -24 Q7 -22 5 -22 H-4.6 Q-6.6 -22 -6.6 -24 Z" fill="${SHIRT}" stroke="${INK}" stroke-width="1.2"/>` +
+    `<path d="M-6.6 -25.6 H7" stroke="${INK}" stroke-width=".8" stroke-opacity=".4"/>` +
+    leg(false, 0) + arm(false, 1) +
+    // head: fair skin, side profile facing right
+    `<path d="M-6.2 -55.5 A8.6 8.6 0 0 1 9.4 -58.4 L10.6 -54 L9.2 -53.4 L9.6 -50.6 Q8.4 -47 3.6 -46.8 Q-3.6 -46.8 -6.4 -51.5 Z" fill="${SKIN}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>` +
+    `<circle cx="5.6" cy="-55" r="1.05" fill="${INK}"/><path d="M4.2 -57.6 q1.6 -1 3.1 -.2" fill="none" stroke="${HAIR_D}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<circle cx="4.6" cy="-51.4" r="1.9" fill="#f29a8e" fill-opacity=".45"/><path d="M7.4 -49.6 q1 .5 1.9 -.2" fill="none" stroke="${INK}" stroke-width=".8" stroke-linecap="round"/>` +
+    // hair on top, with a side fringe, and an ear peeking through
+    `<path d="M-7.4 -50.5 C-9.6 -60 -3.6 -65.6 3 -65 C8.6 -64.4 11 -60.6 10.2 -57.2 C7.2 -59.6 2.4 -60.2 0.2 -58 C-0.6 -55.6 -2.6 -53.6 -4.2 -51.6 Z" fill="${HAIR}" stroke="${HAIR_D}" stroke-width="1"/>` +
+    `<path d="M1 -63.4 C5 -63.2 8 -61.4 9 -59 M-2.6 -62.4 C-5.6 -59.6 -6.6 -56 -6.2 -52.6" fill="none" stroke="${HAIR_D}" stroke-width=".8" stroke-linecap="round"/>` +
+    `<ellipse cx="-1.2" cy="-53.4" rx="1.6" ry="2.2" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/>` +
+    `</g></g>`;
+}
+function pathYAt(path, x) {
+  let lo = 0, hi = path.getTotalLength();
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (path.getPointAtLength(m).x < x) lo = m; else hi = m; }
+  return path.getPointAtLength(lo).y;
+}
+function placeGirl(x) {
+  x = Math.max(GIRL_X0, Math.min(TOTAL - 14, x));
+  $("girl").setAttribute("transform", `translate(${x.toFixed(1)},${pathYAt(cr.querySelector(".ac path"), x).toFixed(1)})`);
+}
+function walking(on) { const svg = cr.querySelector("svg"); if (on) svg.unpauseAnimations(); else { svg.pauseAnimations(); svg.setCurrentTime(0); } }
+cr.querySelector("svg").insertAdjacentHTML("beforeend", girl());
+placeGirl(GIRL_X0);
+walking(false);
 
+// ---- where I was: a road under the graph, home -> GP -> home -> OUH -> home (space), under the calendar columns (time)
+const roadrow = mkRow("roadrow", "Where I was");
+roadrow.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 ${TOTAL} 30">${roadMap()}</svg>`);
 
+// ---- the road: home -> GP -> home -> OUH -> home
+function roadMap() {
+  const ry = 6, rh = 18, cy = ry + rh / 2, cx = (i) => LEFT[i] + CW[i] / 2;
+  const house = (x) => `<path d="M${x - 9} ${cy + 7} V${cy - 3} L${x} ${cy - 11} L${x + 9} ${cy - 3} V${cy + 7} Z" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><rect x="${x - 2.5}" y="${cy + 1}" width="5" height="6" fill="${SHIRT}" stroke="${INK}" stroke-width="1"/>`;
+  const clinic = (x, w = 20) => `<rect x="${x - w / 2}" y="${cy - 10}" width="${w}" height="18" rx="2" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M${x - 4} ${cy - 1} h8 M${x} ${cy - 5} v8" stroke="#c9553a" stroke-width="2.4"/>`;
+  const tag = (x, t, anchor = "start") => `<text x="${x}" y="${cy + 4}" text-anchor="${anchor}" font-family="Archivo" font-size="11" font-weight="700" letter-spacing="1.2" fill="#4a453c">${t}</text>`;
+  const small = (x, t) => `<text x="${x}" y="${cy + 4}" text-anchor="middle" font-family="Caveat" font-size="17" fill="#6b655a">${t}</text>`;
+  let g = `<g class="road">`;
+  // the road itself, with the hospital stretch drawn as a corridor
+  g += `<rect x="0" y="${ry}" width="${TOTAL}" height="${rh}" rx="9" fill="#ebe5d8" stroke="#cfc6b3"/>`;
+  g += `<rect x="${LEFT[2] + 2}" y="${ry - 3}" width="${LEFT[5] - LEFT[2] - 4}" height="${rh + 6}" rx="4" fill="#dbe3f5" stroke="#8e9bc4"/>`;
+  g += `<line x1="12" x2="${TOTAL - 12}" y1="${cy}" y2="${cy}" stroke="#fff" stroke-width="2" stroke-dasharray="10 9"/>`;
+  // stops
+  g += house(22) + tag(40, "HOME");
+  g += clinic(cx(1) - 70) + tag(cx(1) - 52, "GP, THEN HOME");
+  g += `<rect x="${LEFT[2] - 34}" y="${ry - 1}" width="58" height="${rh + 2}" rx="9" fill="#faf8f4" stroke="#cfc6b3" stroke-dasharray="3 3"/>` + small(LEFT[2] - 5, "3 days");
+  g += clinic(LEFT[2] + 46, 26) + tag(LEFT[2] + 66, "ODENSE UNIVERSITY HOSPITAL") + tag(LEFT[5] - 14, "3 NIGHTS", "end");
+  g += house(LEFT[5] + 24) + tag(LEFT[5] + 42, "HOME AGAIN");
+  g += tag(TOTAL - 40, "RECOVERING AT HOME, THROUGH WINTER", "end") + house(TOTAL - 22);
+  return g + `</g>`;
+}
+
+const ICON = {
+  sight: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+  hearing: '<path d="M7.5 9.5a4.5 4.5 0 0 1 9 0c0 3.2-3.2 4-3.2 7a2.8 2.8 0 0 1-5.1 1.6"/><path d="M10.4 10a1.6 1.6 0 1 1 3.2 0"/>',
+  smell: '<path d="M7.5 20c-1.8-2.6 1.8-4.4 0-7s1.8-4.4 0-7"/><path d="M12 20c-1.8-2.6 1.8-4.4 0-7s1.8-4.4 0-7"/><path d="M16.5 20c-1.8-2.6 1.8-4.4 0-7s1.8-4.4 0-7"/>',
+  taste: '<path d="M4 11.2c3.5 3.4 12.5 3.4 16 0"/><path d="M4 11.2c3.5-2 12.5-2 16 0"/><path d="M10 13.6c0 3.2 4 3.2 4 0"/>',
+  touch: '<path d="M8.5 13V6.4a1.4 1.4 0 0 1 2.8 0V11V5a1.4 1.4 0 0 1 2.8 0v6V6.6a1.4 1.4 0 0 1 2.8 0v7.6a5.8 5.8 0 0 1-5.8 5.8h-.6a5 5 0 0 1-4-2l-2.8-3.7a1.4 1.4 0 0 1 2.2-1.7l2.6 2.6"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
 // lanes
 const ar = mkRow("lane", "What happened");
 cellsFor(ar, (c, i) => {
   const a = c.actual;
   if (c.empty) return "";
   const v = interp(CURVE_NOW, i + 0.5);
-  return `<div class="card ac">${a.n ? `<span class="badge">${a.n}</span>` : ""}<p>${a.text}</p>${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}</div>`;
+  const senses = `<div class="sicons">${SENSES.map((sn) => { const st = sn.states[i], prop = c.future.tags.includes(sn.name); return `<span class="si ${st}${prop ? " prop" : ""}" title="${sn.name}: ${st}${prop ? ", change proposed" : ""}">${icon(sn.name)}</span>`; }).join("")}</div>`;
+  return `<div class="card ac">${a.n ? `<span class="badge">${a.n}</span>` : ""}<p>${a.text}</p>${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}${senses}</div>`;
 });
 const nr = mkRow("lane", "What could have happened");
 cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx">${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}<p>${c.future.text}</p><div class="tags">${c.future.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>`);
 
-// version B: "could have happened" above the graph, "what happened" below it,
-// and the cards sink and rise with the two lines, so the gap opens across the page
-if (V === "b") {
-  tl.insertBefore(nr, cr);
+// the cards sink and rise with the two lines (up is better),
+// so the gap between the two paths shows across the page
+{
   const SINK = 46;
   const nowV = COLS.map((_, i) => interp(CURVE_NOW, i + 0.5)), nextV = COLS.map((_, i) => interp(CURVE_NEXT, i + 0.5));
   const nHi = Math.max(...nowV), nLo = Math.min(...nowV), fHi = Math.max(...nextV), fLo = Math.min(...nextV);
   ar.querySelectorAll(".c").forEach((d, i) => { d.style.paddingTop = `${7 + ((nHi - nowV[i]) / (nHi - nLo)) * SINK}px`; });
-  nr.querySelectorAll(".c").forEach((d, i) => { d.style.paddingBottom = `${7 + ((nextV[i] - fLo) / (fHi - fLo)) * SINK}px`; });
+  nr.querySelectorAll(".c").forEach((d, i) => { d.style.paddingTop = `${7 + ((fHi - nextV[i]) / (fHi - fLo)) * SINK}px`; });
 }
 
 // wishes and barriers, one sticky per stage
@@ -141,32 +212,18 @@ WISHES.forEach((w, k) => {
   wr.appendChild(d);
 });
 
-// senses: heatmap rows (version A) or a row of sense icons per day (B and C)
-const ICON = {
-  sight: '<path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
-  hearing: '<path d="M7.5 9.5a4.5 4.5 0 0 1 9 0c0 3.2-3.2 4-3.2 7a2.8 2.8 0 0 1-5.1 1.6"/><path d="M10.4 10a1.6 1.6 0 1 1 3.2 0"/>',
-  smell: '<path d="M12.5 4c-.6 4.6-3.6 8.4-3.6 11.3 0 1.4 1.2 2.4 2.6 2.4"/><path d="M11.5 17.7c.8.9 2.4.9 3.2 0"/><path d="M7.5 17.2c.6-.5 1.4-.8 1.4-.8M16.5 17.2c-.6-.5-1.4-.8-1.4-.8"/>',
-  taste: '<path d="M4 11.2c3.5 3.4 12.5 3.4 16 0"/><path d="M4 11.2c3.5-2 12.5-2 16 0"/><path d="M10 13.6c0 3.2 4 3.2 4 0"/>',
-  touch: '<path d="M8.5 13V6.4a1.4 1.4 0 0 1 2.8 0V11V5a1.4 1.4 0 0 1 2.8 0v6V6.6a1.4 1.4 0 0 1 2.8 0v7.6a5.8 5.8 0 0 1-5.8 5.8h-.6a5 5 0 0 1-4-2l-2.8-3.7a1.4 1.4 0 0 1 2.2-1.7l2.6 2.6"/>',
-};
-const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
-if (V !== "a") {
-  const r = mkRow("senseicons", "Senses<small>day by day</small>");
-  cellsFor(r, (c, i) => `<div class="sicons">${SENSES.map((sn) => {
-    const st = sn.states[i], prop = !c.empty && c.future.tags.includes(sn.name);
-    return `<span class="si ${st}${prop ? " prop" : ""}" title="${sn.name}: ${st}${prop ? ", change proposed" : ""}">${icon(sn.name)}</span>`;
-  }).join("")}</div>`);
-}
-const hdr = mkRow("sensesrow", "Senses<small>day by day</small>");
-hdr.style.display = "none";
-if (V === "a") SENSES.forEach((sn) => {
-  const r = mkRow("sensesrow", sn.name);
-  cellsFor(r, (c, i) => {
-    const proposed = !c.empty && c.future.tags.includes(sn.name);
-    return `<div class="cell ${sn.states[i]}" title="${sn.name}: ${sn.states[i]}${proposed ? ", change proposed" : ""}">${proposed ? '<span class="dot nx"></span>' : ""}</div>`;
-  });
-});
-tl.insertAdjacentHTML("beforeend", `<div class="sfoot"><div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span>${V === "a" ? "" : `<span class="snames">${SENSES.map((sn) => `<span>${icon(sn.name)}${sn.name}</span>`).join("")}</span>`}</div><p class="theory">Design lens: we perceive the senses as one blended experience rather than separate layers (Frankel et al., 2023, ch. 7.1, p. 251), and multimodal features can accommodate differing sensory capabilities (ch. 7.8, pp. 284–286). Touch shapes product experience on more than one level (Ludden &amp; van Rompay, 2015), and design ethnography treats sensory and affective experience as material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, so ${V === "a" ? "blue rings often sit in more than one row on the same day" : "one day often has blue rings on more than one sense"}.</p></div>`);
+// design lens on the senses, printed under the Comfort Kit
+$("kitlens").innerHTML = `Design lens: we perceive the senses as one blended experience rather than separate layers (Frankel et al., 2023, ch. 7.1, p. 251), and multimodal features can accommodate differing sensory capabilities (ch. 7.8, pp. 284–286). Touch shapes product experience on more than one level (Ludden &amp; van Rompay, 2015), and design ethnography treats sensory and affective experience as material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, so one day often has blue rings on more than one sense.`;
+
+// key for the senses, placed directly below them
+const keyHTML = `<div class="skey round"><b>Senses key</b><span><i class="k reduced"></i>lost or weaker</span><span><i class="k uncomfortable"></i>painful or scary</span><span><i class="k fine"></i>fine</span><span><i class="k returning"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span><span class="snames">${SENSES.map((sn) => `<span>${icon(sn.name)}${sn.name}</span>`).join("")}</span></div>`;
+// the senses sit at the foot of each "what happened" page, so the key goes right under those pages
+const kr = el("div", "row skeyrow"); kr.appendChild(el("div", "lab", "")); kr.insertAdjacentHTML("beforeend", keyHTML);
+ar.after(kr);
+
+// ---- row order follows my paper journey map:
+// events and touchpoints (what happened), emotional journey, wishes and barriers, senses, design opportunities
+tl.append(ar, kr, cr, roadrow, wr, nr);
 
 // ---- interactions
 const band = document.getElementById("band");
@@ -176,46 +233,144 @@ function setHL(i) {
   document.querySelectorAll(`[data-col="${i}"]`).forEach((e) => e.classList.add("hl"));
   band.setAttribute("x", LEFT[i]); band.setAttribute("width", CW[i]);
 }
-tl.addEventListener("mouseover", (e) => { if (playing) return; const c = e.target.closest("[data-col]"); if (c) setHL(+c.dataset.col); });
-tl.addEventListener("mouseleave", () => { if (!playing) setHL(null); });
-// hover on the chart itself: find column from x
-cr.addEventListener("mousemove", (e) => {
-  if (playing) return;
-  const svg = cr.querySelector("svg"), r = svg.getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * TOTAL;
-  let i = LEFT.findIndex((l, k) => x >= l && x < (LEFT[k + 1] ?? Infinity));
-  if (i >= 0 && i < NC) setHL(i);
-});
+tl.addEventListener("mouseover", (e) => { if (playing || openCol != null) return; const c = e.target.closest("[data-col]"); if (c) setHL(+c.dataset.col); });
+tl.addEventListener("mouseleave", () => { if (!playing && openCol == null) setHL(null); });
+
 
 document.querySelectorAll("#seg button").forEach((b) => b.addEventListener("click", () => {
   document.body.dataset.view = b.dataset.v;
   document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
 }));
 
-let playing = false;
-const rr = document.getElementById("revealRect");
-const tween = (from, to, ms) => new Promise((res) => { const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / ms); rr.setAttribute("width", from + (to - from) * k); k < 1 ? requestAnimationFrame(f) : res(); })(t0); });
-$("play").addEventListener("click", async () => {
+// ---- day panel: click any day (or press Play) to read that day's whole story
+const SENSE_WORDS = { reduced: "lost or weaker", uncomfortable: "painful or scary", fine: "fine", returning: "coming back" };
+const stageOf = (i) => STAGES.findIndex((s) => i >= s.from && i <= s.to);
+const nowLabel = (i) => (CURVE_NOW.find((p) => p.label && Math.min(NC - 1, Math.floor(p.x)) === i) || {}).label;
+const nextLabel = (i) => (CURVE_NEXT.find((p) => p.pin && Math.min(NC - 1, Math.floor(p.x)) === i) || {}).pin;
+const gapWord = (g) => (g > 0.55 ? "large" : g > 0.25 ? "medium" : "small");
+const dayName = (c) => `${c.wd} ${c.d}${c.m ? " " + c.m : ""}`;
+
+const drawer = el("aside", "drawer");
+drawer.setAttribute("aria-label", "Day details"); drawer.hidden = true;
+document.body.appendChild(drawer);
+let openCol = null;
+function openDay(i) {
+  openCol = i;
+  const c = COLS[i], st = STAGES[stageOf(i)], w = WISHES[stageOf(i)], a = c.actual, f = c.future;
+  const nl = nowLabel(i), fl = nextLabel(i);
+  drawer.innerHTML = `
+    <div class="dr-top"><span class="dr-stage">${st.n} ${st.name}</span>
+      <span class="dr-count">day ${i + 1} of ${NC}</span>
+      <button class="dr-x" aria-label="Close">&times;</button></div>
+    <h2 class="dr-date">${dayName(c)}${c.chip ? ` <span class="chip">${c.chip}</span>` : ""}</h2>
+    <div class="dr-feel">${nl ? `<span class="dr-now">${a.n ? `<b>${a.n}</b>` : ""}${nl}</span>` : ""}${fl ? `<span class="dr-next">${fl}</span>` : ""}
+      <span class="dr-gap">gap: ${gapWord(gapAt(i))}</span></div>
+    <section class="dr-ac"><h3>What happened</h3><p>${a.text}</p>
+      ${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}
+      ${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}</section>
+    <section class="dr-nx"><h3>What could have happened${f.kit ? ` <span class="kitmark">Comfort Kit</span>` : ""}</h3><p class="hand">${f.text}</p></section>
+    <section class="dr-senses"><h3>Senses</h3><ul>${SENSES.map((sn) => { const s2 = sn.states[i], prop = f.tags.includes(sn.name);
+      return `<li><span class="si ${s2}${prop ? " prop" : ""}">${icon(sn.name)}</span><span><b>${sn.name}</b> ${SENSE_WORDS[s2]}${prop ? ` <em>&middot; the future changes this</em>` : ""}</span></li>`; }).join("")}</ul></section>
+    <section class="dr-wish"><h3>What I wanted, in this stage</h3><p>${w.wish} <span class="but">but&hellip; ${w.but}</span></p></section>
+    <div class="dr-nav"><button class="dr-prev" ${i === 0 ? "disabled" : ""}>&larr; previous day</button><button class="dr-next-btn" ${i === NC - 1 ? "disabled" : ""}>next day &rarr;</button></div>`;
+  drawer.hidden = false;
+  requestAnimationFrame(() => drawer.classList.add("open"));
+  drawer.querySelector(".dr-x").onclick = closeDay;
+  drawer.querySelector(".dr-prev").onclick = () => { stopPlay(); openDay(i - 1); };
+  drawer.querySelector(".dr-next-btn").onclick = () => { stopPlay(); openDay(i + 1); };
+  setHL(i);
+}
+function closeDay() { stopPlay(); openCol = null; drawer.classList.remove("open"); drawer.hidden = true; setHL(null); }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !zoom.hidden) { closeZoom(); return; }
+  if (openCol == null) return;
+  if (e.key === "Escape") closeDay();
+  if (e.key === "ArrowRight" && openCol < NC - 1) { stopPlay(); openDay(openCol + 1); }
+  if (e.key === "ArrowLeft" && openCol > 0) { stopPlay(); openDay(openCol - 1); }
+});
+// ---- post-its: click one to read it larger; close with the red cross, a click outside, or Esc
+const zoom = el("div", "zoom"); zoom.hidden = true;
+zoom.innerHTML = `<div class="zoombox"><button class="zoomclose" aria-label="Close">&times;</button><div class="zoomnote"></div></div>`;
+document.body.appendChild(zoom);
+function openZoom(note) {
+  const w = note.offsetWidth, h = note.offsetHeight, k = Math.min(2.4, (innerWidth * 0.86) / w, (innerHeight * 0.8) / h);
+  const c = note.cloneNode(true); c.removeAttribute("style"); c.removeAttribute("tabindex");
+  c.style.width = w + "px"; c.style.zoom = k;
+  const box = zoom.querySelector(".zoomnote"); box.replaceChildren(c);
+  zoom.hidden = false; zoom.querySelector(".zoomclose").focus();
+}
+function closeZoom() { zoom.hidden = true; }
+zoom.addEventListener("click", (e) => { if (e.target === zoom || e.target.closest(".zoomclose")) closeZoom(); });
+document.querySelectorAll(".sticky, .card.nx").forEach((n) => { n.classList.add("zoomable"); });
+tl.addEventListener("click", (e) => {
+  const n = e.target.closest(".zoomable"); if (n) { stopPlay(); openZoom(n); return; }
+  if (e.target.closest(".chartrow")) return;
+  const c = e.target.closest("[data-col]"); if (c) openDay(+c.dataset.col);
+});
+tl.querySelectorAll(".c[data-col]").forEach((d) => { d.tabIndex = 0; d.addEventListener("keydown", (e) => { if (e.key === "Enter") openDay(+d.dataset.col); }); });
+
+// ---- graph scrubber: a cursor line with a dot on each path and a small tooltip
+const svgEl = cr.querySelector("svg");
+svgEl.insertAdjacentHTML("beforeend", `<g id="scrub" visibility="hidden" pointer-events="none"><line id="scrubLine" y1="0" y2="${H}" stroke="#1b1b1b" stroke-width="1" stroke-dasharray="2 3"/><circle id="scrubA" r="6" fill="#1b1b1b"/><circle id="scrubN" r="6" fill="#2b3fcf"/></g>`);
+const tip = el("div", "tip"); tip.hidden = true; document.body.appendChild(tip);
+const colAtX = (x) => Math.max(0, Math.min(NC - 1, LEFT.findIndex((l, k) => x >= l && x < (LEFT[k + 1] ?? Infinity))));
+const xToUnit = (x) => { const i = colAtX(x); return i + (x - LEFT[i]) / CW[i]; };
+cr.addEventListener("mousemove", (e) => {
   if (playing) return;
-  playing = true;
-  document.body.dataset.view = "both";
-  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x.dataset.v === "both"));
-  rr.setAttribute("width", 0);
-  document.querySelectorAll("[data-col]").forEach((e) => e.classList.add("later"));
-  let prev = 0;
-  for (let i = 0; i < NC; i++) {
-    setHL(i);
-    document.querySelectorAll(`[data-col="${i}"]`).forEach((e) => e.classList.remove("later"));
-    await tween(prev, LEFT[i + 1] + 10, COLS[i].empty ? 400 : 1100);
-    prev = LEFT[i + 1] + 10;
-    await new Promise((r) => setTimeout(r, 450));
-  }
-  rr.setAttribute("width", TOTAL + 20);
-  document.querySelectorAll(".later").forEach((e) => e.classList.remove("later"));
-  setHL(null);
-  playing = false;
+  const r = svgEl.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * TOTAL;
+  if (x < 0 || x > TOTAL) { tip.hidden = true; $("scrub").setAttribute("visibility", "hidden"); return; }
+  const u = xToUnit(x), i = colAtX(x), c = COLS[i];
+  const ya = Y(interp(CURVE_NOW, u)), yn = Y(interp(CURVE_NEXT, u));
+  $("scrubLine").setAttribute("x1", x); $("scrubLine").setAttribute("x2", x);
+  $("scrubA").setAttribute("cx", x); $("scrubA").setAttribute("cy", ya);
+  $("scrubN").setAttribute("cx", x); $("scrubN").setAttribute("cy", yn);
+  $("scrub").setAttribute("visibility", "visible");
+  const nl = nowLabel(i), fl = nextLabel(i);
+  tip.innerHTML = `<b>${dayName(c)}</b>${nl ? `<span class="t-now">${nl}</span>` : ""}${fl ? `<span class="t-next">${fl}</span>` : ""}<span class="t-gap">gap: ${gapWord(gapAt(i))} &middot; click to open</span>`;
+  tip.hidden = false;
+  const tx = Math.min(e.clientX + 16, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = `${tx}px`; tip.style.top = `${e.clientY + 16}px`;
+});
+cr.addEventListener("mouseleave", () => { tip.hidden = true; $("scrub").setAttribute("visibility", "hidden"); });
+cr.addEventListener("click", (e) => {
+  const r = svgEl.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * TOTAL;
+  if (x >= 0 && x <= TOTAL) openDay(colAtX(x));
 });
 
+// ---- the Comfort Kit lights up the days it is aimed at
+const kitCols = COLS.map((c, i) => (c.future.kit ? i : -1)).filter((i) => i >= 0);
+document.querySelectorAll(".kit-text, .why").forEach((sec) => {
+  sec.addEventListener("mouseenter", () => kitCols.forEach((i) => document.querySelectorAll(`[data-col="${i}"]`).forEach((e) => e.classList.add("kithl"))));
+  sec.addEventListener("mouseleave", () => document.querySelectorAll(".kithl").forEach((e) => e.classList.remove("kithl")));
+});
+
+// ---- Play: a guided tour, drawing the lines day by day and opening each day
+let playing = false, stopRequested = false;
+const rr = document.getElementById("revealRect");
+const tween = (from, to, ms) => new Promise((res) => { walking(true); const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / ms), x = from + (to - from) * k; rr.setAttribute("width", x); placeGirl(x - 12); if (k < 1) requestAnimationFrame(f); else { walking(false); res(); } })(t0); });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function stopPlay() { if (playing) stopRequested = true; }
+$("play").addEventListener("click", async () => {
+  if (playing) { stopPlay(); return; }
+  playing = true; stopRequested = false; $("play").textContent = "■ Stop";
+  if (openCol != null) closeDay(); closeZoom();
+  document.body.dataset.view = "both";
+  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x.dataset.v === "both"));
+  rr.setAttribute("width", 0); placeGirl(GIRL_X0);
+  document.querySelectorAll("[data-col]").forEach((e) => e.classList.add("later"));
+  let prev = 0;
+  for (let i = 0; i < NC && !stopRequested; i++) {
+    document.querySelectorAll(`[data-col="${i}"]`).forEach((e) => e.classList.remove("later"));
+    await tween(prev, LEFT[i + 1] + 10, 900);
+    prev = LEFT[i + 1] + 10;
+    if (stopRequested) break;
+    for (let t = 0; t < 12 && !stopRequested; t++) await wait(100); // a short pause on each day
+  }
+  rr.setAttribute("width", TOTAL + 20); walking(false);
+  if (stopRequested) placeGirl(GIRL_X0); // stopped early: back to the start; a finished walk ends at the finish
+  document.querySelectorAll(".later").forEach((e) => e.classList.remove("later"));
+  playing = false; stopRequested = false; $("play").innerHTML = "&#9654; Play";
+});
 
 // ---- kit illustration: Clara's own drawing, loaded from images/comfort-kit.png
 // (until that file exists, a clearly marked placeholder is shown instead)
@@ -258,9 +413,10 @@ function fitLabels() {
     for (let l = 0; l <= len; l += 3) { const q = p.getPointAtLength(l); pts.push([q.x, q.y]); }
   });
   rects.push([0, MID - 1, TOTAL, 2]);
+  { const g = $("girl").getBBox(), [tx, ty] = $("girl").getAttribute("transform").match(/[-\d.]+/g).map(Number); rects.push([tx + g.x, ty + g.y, g.width, g.height]); }
   svg.querySelectorAll("circle").forEach((c) => { const r = +c.getAttribute("r"); rects.push([+c.getAttribute("cx") - r, +c.getAttribute("cy") - r, 2 * r, 2 * r]); });
   svg.querySelectorAll(".gaplabel line").forEach((l) => { const b = l.getBBox(); rects.push([b.x - 6, b.y, b.width + 12, b.height]); });
-  const P = 4, M = 6;
+  const P = 6, M = 8;
   // the widest-gap callout is placed first, so it gets the space inside the gap
   [...svg.querySelectorAll(".fit")].sort((m, n) => (n.dataset.first ? 1 : 0) - (m.dataset.first ? 1 : 0)).forEach((t) => {
     const b = t.getBBox(), c = +t.dataset.col;
@@ -270,7 +426,7 @@ function fitLabels() {
     const colPts = pts.filter((q) => q[0] > lo - 20 && q[0] < hi + 20);
     const free = (x, y) => {
       for (const [px, py] of colPts) if (px > x - P && px < x + b.width + P && py > y - P && py < y + b.height + P) return false;
-      for (const [rx, ry, rw, rh] of rects) if (rx < x + b.width + 3 && rx + rw > x - 3 && ry < y + b.height + 3 && ry + rh > y - 3) return false;
+      for (const [rx, ry, rw, rh] of rects) if (rx < x + b.width + 7 && rx + rw > x - 7 && ry < y + b.height + 5 && ry + rh > y - 5) return false;
       return true;
     };
     const cands = [];
@@ -291,9 +447,12 @@ function labelBoxes() {
     const b = t.getBBox();
     const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     r.setAttribute("class", "lblbg");
-    r.setAttribute("x", b.x - 4); r.setAttribute("y", b.y + 1);
-    r.setAttribute("width", b.width + 8); r.setAttribute("height", b.height - 2);
-    r.setAttribute("rx", 4); r.setAttribute("fill", "#faf8f4"); r.setAttribute("fill-opacity", "0.88");
+    const future = t.getAttribute("fill") === "#2b3fcf";
+    r.setAttribute("x", b.x - 6); r.setAttribute("y", b.y);
+    r.setAttribute("width", b.width + 12); r.setAttribute("height", b.height);
+    r.setAttribute("rx", 9); r.setAttribute("fill", "#fff");
+    r.setAttribute("stroke", future ? "#2b3fcf" : INK); r.setAttribute("stroke-width", "1.1");
+    if (future) r.setAttribute("stroke-dasharray", "3 2.5");
     if (t.getAttribute("transform")) r.setAttribute("transform", t.getAttribute("transform"));
     t.parentNode.insertBefore(r, t);
   });
@@ -313,3 +472,4 @@ window.addEventListener("resize", fit);
 fit();
 
 Promise.all([document.fonts.ready, kitReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });
+    
