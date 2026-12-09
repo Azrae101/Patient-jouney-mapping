@@ -1,4 +1,5 @@
 // All content lives here. Edit text in this file, not in the HTML.
+// Factual basis: notes.txt (transcribed physical journey map) + facts Clara added on 9 Dec 2026.
 const CONFIG = {
   showName: true, // consent decision: set to false to stay anonymous
   name: "Clara Holst",
@@ -7,93 +8,128 @@ const CONFIG = {
 const META = {
   title: "Two paths through mono",
   subtitle:
-    "Treatment for infectious mononucleosis in Denmark, 11 to 18 October 2021 and the months after. Read it as a calendar: the black line is what happened, the blue line is a possible future with small sensory changes, and the shaded gap between them is what design could change.",
+    "In October 2021 I was treated for infectious mononucleosis (mono) in Denmark, first by my GP and then at Odense University Hospital. Read the map as a calendar. The solid line is how I felt. The dotted line is how it could have felt if the care had let me take part instead of only wait.",
   who: "Me, 17 years old",
-  where: "GP in Denmark, then Odense Universitetshospital (OUH)",
-  when: "11 October 2021, then the months after",
+  where: "My GP, then Odense Universitetshospital (OUH)",
+  when: "11 to 18 October 2021, then the winter after",
 };
 
-// Column widths (relative). Index = column. 13 and 14 Oct are skipped in the calendar.
-const COLW = [1.15, 1.15, 1.2, 1.2, 1.2, 1.2, 1.4, 1.4];
+// The core contrast of the map (headline strip under the title).
+const CONTRAST = {
+  actual: {
+    label: "What happened",
+    title: "A passive observer",
+    points: [
+      "Waiting, in the waiting room and in bed",
+      "Having little say in what happened to me",
+      "At times feeling like a burden",
+      "Almost nothing meaningful to do",
+      "Sent home with no follow-up plan",
+    ],
+  },
+  future: {
+    label: "What could have happened",
+    title: "An active participant",
+    points: [
+      "Knowing what comes next",
+      "Small choices that are mine, even in bed",
+      "Something to do that I care about",
+      "Feeling involved, not only observed",
+      "Prepared and supported after discharge",
+    ],
+  },
+};
+
+// Column widths (relative). Index = column. Only days with notes are shown.
+const COLW = [1.05, 1.6, 1.05, 1.25, 1.05, 1.4, 1.3, 1.3];
 
 const STAGES = [
   { n: 1, name: "Sore throat", from: 0, to: 0 },
-  { n: 2, name: "Doctor's visit", from: 1, to: 1 },
-  { n: 3, name: "Hospitalized at OUH", from: 2, to: 4 },
+  { n: 2, name: "Doctor's appointment", from: 1, to: 1 },
+  { n: 3, name: "Hospitalised at OUH", from: 2, to: 4 },
   { n: 4, name: "Recovery at home", from: 5, to: 7 },
 ];
 
 // One entry per calendar column.
+// actual.text  = what happened and how I felt (the illness is part of this)
+// actual.care  = what the care or healthcare system could have done better (only where it applies)
+// future.text  = the experience I would have wanted, written as an experience, not a product list
 const COLS = [
   {
     wd: "Mon", d: "11", m: "Oct", chip: "birthday",
     actual: {
       n: 1,
-      text: "Birthday, with a sore throat getting worse. I worked a cashier shift and could not eat the birthday dinner.",
-      touched: "Nothing myself. My parents booked the doctor.",
+      text: "My birthday, with a sore throat that kept getting worse. I still worked a cashier shift from 16 to 18 and could not eat much of the birthday dinner.",
+      touched: "None myself. My parents booked the doctor.",
     },
     future: {
-      text: "A cooling neck wrap for the night, a guide to soft, cold food that still tastes good, and an early online check.",
-      tags: ["touch", "taste", "sight"],
+      text: "An early check before the appointment, so I am not just waiting it out. Soft, cold food that still tastes good, and something cool for my throat at night.",
+      tags: ["touch", "taste"],
     },
   },
   {
     wd: "Tue", d: "12", m: "Oct", chip: "GP",
     actual: {
       n: 2,
-      text: "Doctor's appointment. The infection was measured twice. Only yoghurt, soup and mælkesnitte went down. Too tired to be hungry.",
-      touched: "Wooden stick on my tongue, the chair, the room, my parents at reception.",
+      text: "A nurse checked my throat and measured the infection, then a doctor came in and did the same. Only yoghurt, soup and mælkesnitte (a Danish milk-slice cake) went down. Very tired, not even hungry. My parents comforted me.",
+      care: "They seemed overly surprised by my infection levels, which scared me. I got no clear answers.",
+      touched: "The wooden stick on my tongue, the chair, the room, my parents at reception.",
     },
     future: {
-      text: "One doctor and one simple chart of my results, and a smooth, lightly flavoured tongue depressor instead of the wooden stick.",
-      tags: ["sight", "hearing", "taste", "touch"],
+      text: "One person explains my results with a simple chart, so I understand what is happening and what comes next. A smooth, lightly flavoured tongue depressor instead of the wooden stick.",
+      tags: ["sight", "taste", "touch"],
     },
   },
   {
     wd: "Fri", d: "15", m: "Oct", chip: "admitted",
     actual: {
       n: 3,
-      text: "Admitted to OUH. Hours in the waiting room, then a rolling bed, a blood test and an IV. Nice staff, but I felt sick.",
-      touched: "Blood test, IV, telling the nurse how I felt.",
+      text: "Admitted to OUH. A few hours in the waiting room, then a rolling bed, a blood test and an IV. The staff were nice, but I felt sick.",
+      touched: "Blood test, IV, explaining how I felt to the nurse.",
     },
     future: {
-      text: "The Comfort Kit is handed over at admission: schedule screen, headphones and a sleep mask.",
-      tags: ["sight", "hearing", "touch"],
+      text: "At admission someone tells me what the next days will look like, and I get the Comfort Kit. I set it up myself.",
+      kit: true,
+      tags: ["sight", "hearing"],
     },
   },
   {
     wd: "Sat", d: "16", m: "Oct",
     actual: {
       n: 4,
-      text: "I lost all autonomy and could not sleep. A very quiet room with only German or boring Danish TV.",
-      touched: "Daily blood tests, IV and medicine.",
+      text: "I could not do anything and could not sleep. A very quiet room with only German or boring Danish TV. I was watching my own stay instead of taking part in it, and at times I felt like a burden.",
+      care: "I had no say in decisions.",
+      touched: "Daily blood test, IV and medicine.",
     },
     future: {
-      text: "My own music in headphones, a tablet with games, dimmable lights and a flavoured ice lolly for the throat.",
-      tags: ["hearing", "sight", "taste", "touch"],
+      text: "My body still cannot do much, but I choose: my own music, a TV with real options, a game when I have the energy, the light dimmed when I want to sleep.",
+      kit: true,
+      tags: ["hearing", "sight", "touch"],
     },
   },
   {
     wd: "Sun", d: "17", m: "Oct",
     actual: {
       n: 5,
-      text: "Slowly getting used to the IV. Family visiting. A wine gum to suck on, but not to swallow.",
-      touched: "Bed, duvet, pillow, needles.",
+      text: "Slowly feeling a bit better and getting used to the IV. Family visiting. A wine gum to suck on, but not to swallow.",
+      touched: "Bed, duvet, pillow, the daily blood test.",
     },
     future: {
-      text: "Numbing cream before needles, a sleep mask and a soft blanket. The schedule screen shows when the next test comes.",
-      tags: ["touch", "sight"],
+      text: "The schedule screen shows when the next blood test, meal and visit come, so I can prepare. Numbing cream before the needle, and an ice lolly I can actually swallow.",
+      kit: true,
+      tags: ["sight", "touch", "taste"],
     },
   },
   {
     wd: "Mon", d: "18", m: "Oct", chip: "home",
     actual: {
       n: 6,
-      text: "Out of the hospital. Better already, and no more needles. Back in my own bed.",
+      text: "Discharged. Better already from being out of the hospital, and no more needles. Back in my own bed. I was told not to drink alcohol for six months, and that fatigue, a sore throat, and trouble swallowing or with my voice could last for months.",
+      care: "No follow-up appointment was planned.",
       touched: "My own bed.",
     },
     future: {
-      text: "A recovery timeline app that shows how long fatigue is likely to last.",
+      text: "I leave with a clear recovery plan: what to expect, for how long, what to watch out for, and a follow-up appointment in the calendar.",
       tags: ["sight"],
     },
   },
@@ -101,68 +137,76 @@ const COLS = [
     wd: "Autumn", d: "break", m: "",
     actual: {
       n: 7,
-      text: "Resting and playing Stardew Valley instead of only watching TV. Playing lifted my mood. Hearing was perfect again, smell and taste came back fast.",
-      touched: "Stardew Valley.",
+      text: "Resting for the rest of the autumn break. Playing Stardew Valley on my laptop instead of only watching TV half asleep lifted my mood. I was doing something again. Smell and taste came back quickly, and oranges tasted amazing.",
+      touched: "Stardew Valley on my laptop.",
     },
     future: {
-      text: "Favourite smells and foods planned in as taste and smell return.",
+      text: "Favourite tastes and smells planned in as they return. The feeling of doing something, which I only found here, is what the hospital stay was missing.",
       tags: ["smell", "taste"],
     },
   },
   {
-    wd: "Weeks", d: "later", m: "",
+    wd: "Through", d: "winter", m: "",
     actual: {
-      text: "A slightly sore throat and fatigue for months. The only estimate I got was “a few months”.",
+      text: "Very tired throughout the winter, and sometimes it was hard to speak.",
+      care: "No follow-up appointments and little contact after discharge. I had to work out my recovery on my own. The only estimate I got was “a few months”.",
       touched: "",
     },
     future: {
-      text: "The timeline app tracks fatigue, food and throat soreness, so progress is visible.",
+      text: "Planned check-ins and an easy way to ask questions. A recovery timeline where I track fatigue, food and my throat, so I can see progress and know when to ask for help.",
       tags: ["sight"],
     },
   },
 ];
 
-// x is in column units: 0 = left edge of the first column, 9 = right edge of the last.
-// label offsets (dx, dy, a) place the black-line labels.
+// x is in column units: 0 = left edge of the first column, 8 = right edge of the last.
+// y: +1 = very good, 0 = neutral, -1 = very bad. Shapes follow the drawn graph in my notes.
+// label offsets (dx, dy, a) place the labels.
 const CURVE_NOW = [
-  { x: 0, y: 0.5 },
-  { x: 0.5, y: 0.35, n: 1, label: "birthday", dx: 10, dy: 44, a: "start" },
-  { x: 1.5, y: 0.1, n: 2, label: "worse, no energy", dy: 34 },
-  { x: 2.4, y: 0.1, n: 3, label: "admitted", dx: -12, dy: 26, a: "end" },
-  { x: 3.25, y: -0.85, n: 4, label: "no say, no sleep", dy: 30 },
-  { x: 4.5, y: -0.78, n: 5, label: "used to the IV", dy: 30 },
-  { x: 5.5, y: -0.4, n: 6, label: "no more needles", dx: 12, dy: 34, a: "start" },
-  { x: 6.5, y: 0.5, n: 7, label: "playing Stardew Valley", dx: 14, dy: 44, a: "start" },
-  { x: 8, y: 0.3 },
+  { x: 0, y: 0.45 },
+  { x: 0.5, y: 0.35, n: 1, label: "birthday, but ill", dx: 10, dy: 40, a: "start" },
+  { x: 1.5, y: 0.1, n: 2, label: "scared, no energy", dy: 34 },
+  { x: 2.4, y: 0.08, n: 3, label: "admitted", dx: -12, dy: 30, a: "end" },
+  { x: 3.25, y: -0.85, n: 4, label: "can't do anything", dx: 16, dy: 22, a: "start" },
+  { x: 4.5, y: -0.6, n: 5, label: "used to the IV", dy: 34 },
+  { x: 5.5, y: -0.1, n: 6, label: "home, no more needles", dx: 14, dy: 34, a: "start" },
+  { x: 6.5, y: 0.5, n: 7, label: "doing something again", dx: 14, dy: 40, a: "start" },
+  { x: 8, y: 0.2 },
 ];
 
+// Possible future: above the solid line before and during the appointment,
+// flat just below neutral in hospital (no deep dip), rising steeply after.
 const CURVE_NEXT = [
-  { x: 0, y: 0.6 },
-  { x: 0.5, y: 0.4, pin: "neck wrap + soft cold food", dx: -70, dy: -24, a: "start" },
-  { x: 1.5, y: 0.5, pin: "one clear explanation", dx: -10, dy: -34, a: "start" },
-  { x: 2.4, y: 0.15, pin: "Comfort Kit handed over", dy: -26 },
-  { x: 3.25, y: -0.05 },
-  { x: 4.5, y: 0.05, pin: "numbing cream + sleep mask", dy: -26 },
-  { x: 5.5, y: 0.25 },
-  { x: 6.5, y: 0.65, pin: "recovery timeline app", dy: -22 },
-  { x: 8, y: 0.75 },
+  { x: 0, y: 0.55 },
+  { x: 0.5, y: 0.45, pin: "checked early", dx: -40, dy: -24, a: "start" },
+  { x: 1.5, y: 0.45, pin: "I understand my results", dy: -26 },
+  { x: 2.4, y: 0.05, pin: "I know what's next", dx: -8, dy: -44, a: "end" },
+  { x: 3.25, y: -0.12, pin: "I choose what I do", dy: -26 },
+  { x: 4.5, y: -0.1, pin: "prepared for the needle", dy: -26 },
+  { x: 5.5, y: 0.35, pin: "a plan to go home with", dy: -26 },
+  { x: 6.5, y: 0.8 },
+  { x: 8, y: 0.85, pin: "followed up, not alone", dx: -8, dy: -22, a: "end" },
 ];
 
-// How each sense felt, per column. Categories from my own notes, not measurements.
+const CHART_NOTE =
+  "I did not feel well due to the illness itself. This means that the possibilities for improving the experience are also limited, as not everything can become positive when experiencing a severe illness. Regardless of what healthcare professionals could have done differently, this would still have been a difficult experience.";
+
+// How each sense felt, per column. Categories from my notes, not measurements.
 // reduced = lost or weaker, uncomfortable = painful or scary, fine, returning
+// Hearing was not really affected; I only had less energy to process sounds around me.
 const SENSES = [
   { name: "sight", states: ["uncomfortable", "uncomfortable", "fine", "fine", "fine", "fine", "fine", "fine"] },
-  { name: "hearing", states: ["reduced", "fine", "fine", "fine", "fine", "fine", "returning", "fine"] },
+  { name: "hearing", states: ["fine", "fine", "fine", "fine", "fine", "fine", "fine", "fine"] },
   { name: "smell", states: ["reduced", "reduced", "reduced", "reduced", "reduced", "returning", "returning", "fine"] },
   { name: "taste", states: ["reduced", "reduced", "reduced", "reduced", "reduced", "returning", "returning", "fine"] },
   { name: "touch", states: ["uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "fine", "fine", "fine"] },
 ];
 
 const WISHES = [
-  { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself. Nothing to solve yet." },
-  { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, and get clear answers.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
-  { stage: "3 Hospitalized at OUH", wish: "I wanted some agency, to be able to do something.", but: "mostly the illness, but also no say in decisions, and only German or boring Danish TV." },
-  { stage: "4 Recovery at home", wish: "I wanted to know how long recovery would take.", but: "the only estimate was “a few months of fatigue”." },
+  { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "being ill. Nothing the care could have changed here." },
+  { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
+  { stage: "3 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something.", but: "being ill, but also having no say in decisions and only German or boring Danish TV." },
+  { stage: "4 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "no follow-up, and the only estimate was “a few months of fatigue”." },
 ];
 
 // Draft mediation theory + Product Impact Tool analysis. Check against the lecture slides.
@@ -205,8 +249,8 @@ const KIT = [
     evidence: "Sturge et al., 2025 (mediation framework)",
   },
   {
-    id: "patch",
-    name: "Numbing patch before needles",
+    id: "cream",
+    name: "Numbing cream before needles",
     senses: "Touch",
     mediation: "Reduces the felt sensation of the needle. Works without me doing anything.",
     pit: "decisive",

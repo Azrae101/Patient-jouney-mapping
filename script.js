@@ -7,10 +7,13 @@ $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memo
 $("title").innerHTML = META.title.replace("mono", "<mark>mono</mark>");
 $("lede").textContent = META.subtitle;
 $("meta").innerHTML = [["Who", META.who], ["Where", META.where], ["When", META.when]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+const side = (k) => { const c = CONTRAST[k]; return `<div class="side ${k}"><p class="side-label">${c.label}</p><h2>${c.title}</h2><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul></div>`; };
+$("contrast").innerHTML = side("actual") + `<div class="arrow" aria-hidden="true">&rarr;</div>` + side("future");
 $("foot-left").textContent = CONFIG.showName ? `${CONFIG.name} - patient journey` : "patient journey";
 
-// ---- geometry (viewBox units match the grid: label column is 100px of a 1600px page with 48px padding)
-const TOTAL = 1600 - 96 - 100; // width of the 9 calendar columns
+// ---- geometry (viewBox units = CSS px: A3 page is 2400px wide, 48px padding, 130px label column)
+const PAGE_W = 2400, PAD = 48, LABEL = 130;
+const TOTAL = PAGE_W - 2 * PAD - LABEL; // width of the calendar columns
 const SUM = COLW.reduce((a, b) => a + b, 0);
 const UNIT = TOTAL / SUM;
 const CW = COLW.map((w) => w * UNIT);
@@ -18,7 +21,7 @@ const LEFT = [0];
 CW.forEach((w, i) => LEFT.push(LEFT[i] + w));
 const NC = COLW.length;
 const X = (x) => { const i = Math.min(Math.floor(x), NC - 1); return LEFT[i] + (x - i) * CW[i]; };
-const H = 345, MID = 172, AMP = 140;
+const H = 216, MID = 108, AMP = 86;
 const Y = (v) => MID - v * AMP;
 const interp = (pts, x) => {
   for (let i = 0; i < pts.length - 1; i++) {
@@ -54,13 +57,8 @@ STAGES.forEach((s, k) => {
 
 // calendar dates
 const dr = mkRow("daterow", "Calendar");
-cellsFor(dr, (c) => `<div class="date ${c.empty ? "small" : ""}"><div class="wd">${c.wd}</div><div><span class="n">${c.d}</span><span class="m">${c.m}</span></div>${c.chip ? `<span class="chip">${c.chip}</span>` : ""}</div>`);
+cellsFor(dr, (c) => `<div class="date"><span class="wd">${c.wd}</span><span class="n">${c.d}</span>${c.m ? `<span class="m">${c.m}</span>` : ""}${c.chip ? `<span class="chip">${c.chip}</span>` : ""}</div>`);
 
-// hospital bar
-const hr = mkRow("hosprow", "");
-const hb = el("div", "hospital", "In OUH hospital, 15 to 18 Oct");
-hb.style.gridColumn = "4 / 8";
-hr.appendChild(hb);
 
 // chart
 const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
@@ -73,13 +71,14 @@ const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
   for (let i = 1; i < NC; i++) s += `<line x1="${LEFT[i]}" x2="${LEFT[i]}" y1="0" y2="${H}" stroke="#d9d5cc" stroke-dasharray="3 5"/>`;
   s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#bbb"/>`;
   s += `<text x="4" y="14" font-size="13" fill="#888" font-family="Archivo">+ feeling good</text><text x="4" y="${H - 4}" font-size="13" fill="#888" font-family="Archivo">- feeling bad</text>`;
+  s += scenesSVG(LEFT, H);
   s += `<g clip-path="url(#reveal)">`;
   // gap fill: future forward, actual reversed
   const gapPath = smooth(next) + ` L${now[now.length - 1][0]},${now[now.length - 1][1]} ` + smooth([...now].reverse()).replace(/^M[^ C]+/, "") + " Z";
   s += `<path class="gapfill" d="${gapPath}" fill="url(#hatch)"/>`;
   // future line + pins
   s += `<g class="nx"><path d="${smooth(next)}" fill="none" stroke="#2b3fcf" stroke-width="3.2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
-  CURVE_NEXT.forEach((p, i) => { if (p.pin) s += `<circle cx="${next[i][0]}" cy="${next[i][1]}" r="4.5" fill="#2b3fcf"/><text x="${next[i][0] + (p.dx || 0)}" y="${next[i][1] + (p.dy || -22)}" text-anchor="${p.a || "middle"}" font-size="19" fill="#2b3fcf" paint-order="stroke" stroke="#faf8f4" stroke-width="4">${p.pin}</text>`; });
+  CURVE_NEXT.forEach((p, i) => { if (p.pin) s += `<circle cx="${next[i][0]}" cy="${next[i][1]}" r="4.5" fill="#2b3fcf"/><text x="${next[i][0] + (p.dx || 0)}" y="${next[i][1] + (p.dy || -22)}" text-anchor="${p.a || "middle"}" font-size="20" fill="#2b3fcf" class="lbl">${p.pin}</text>`; });
   s += `</g>`;
   // actual line + points
   s += `<g class="ac"><path d="${smooth(now)}" fill="none" stroke="#1b1b1b" stroke-width="3.6" stroke-linecap="round"/>`;
@@ -87,7 +86,7 @@ const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
     if (!p.n) return;
     const [cx, cy] = now[i];
     s += `<circle cx="${cx}" cy="${cy}" r="10" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="800" font-family="Archivo">${p.n}</text>`;
-    s += `<text x="${cx + (p.dx || 0)}" y="${cy + (p.dy || 30)}" text-anchor="${p.a || "middle"}" font-size="19" fill="#1b1b1b" paint-order="stroke" stroke="#faf8f4" stroke-width="4">${p.label}</text>`;
+    s += `<text x="${cx + (p.dx || 0)}" y="${cy + (p.dy || 30)}" text-anchor="${p.a || "middle"}" font-family="Archivo" font-size="13.5" font-weight="600" fill="#1b1b1b" class="lbl">${p.label}</text>`;
   });
   s += `</g>`;
   // widest-gap callout
@@ -95,17 +94,22 @@ const cr = mkRow("chartrow", "Feeling<small>up is good, down is bad</small>");
   const peak = gaps.indexOf(Math.max(...gaps));
   const px = X(peak + 0.5), yf = Y(interp(CURVE_NEXT, peak + 0.5)), ya = Y(interp(CURVE_NOW, peak + 0.5));
   s += `<g class="gaplabel"><line x1="${px}" x2="${px}" y1="${yf + 8}" y2="${ya - 16}" stroke="#2b3fcf" stroke-width="1.8"/><path d="M${px - 5},${yf + 16} L${px},${yf + 7} L${px + 5},${yf + 16} M${px - 5},${ya - 24} L${px},${ya - 15} L${px + 5},${ya - 24}" fill="none" stroke="#2b3fcf" stroke-width="1.8"/>`;
-  s += `<text x="${px - 14}" y="${(yf + ya) / 2 - 6}" text-anchor="end" font-size="21" fill="#2b3fcf" paint-order="stroke" stroke="#faf8f4" stroke-width="5">the widest gap: ${COLS[peak].wd} ${COLS[peak].d} ${COLS[peak].m}</text><text x="${px - 14}" y="${(yf + ya) / 2 + 16}" text-anchor="end" font-size="19" fill="#2b3fcf" paint-order="stroke" stroke="#faf8f4" stroke-width="5">the hospital stay: where the kit helps</text></g>`;
+  // label sits to the right of the arrow, inside the gap, so it never covers either line
+  s += `<text x="${px + 12}" y="${(yf + ya) / 2 - 4}" font-size="21" fill="#2b3fcf">the widest gap</text><text x="${px + 12}" y="${(yf + ya) / 2 + 16}" font-size="18" fill="#2b3fcf">where the kit is aimed</text></g>`;
   s += `</g></svg>`;
   cr.insertAdjacentHTML("beforeend", s);
   window.__peak = peak;
 })();
 
-// gap meter
-const gr = mkRow("gaprow", "The gap<small>how far apart the lines are</small>");
-const gaps = COLS.map((c, i) => (c.empty ? 0 : gapAt(i)));
-const gmax = Math.max(...gaps);
-cellsFor(gr, (c, i) => `<div class="bar ${c.empty ? "none" : ""} ${i === window.__peak ? "peak" : ""}" style="height:${(gaps[i] / gmax) * 58}px"></div>`);
+// footnote directly under the graph: the illness itself stays difficult
+const nr0 = mkRow("chartnote", "");
+const noteEl = el("div", "chart-note", `<p class="illness">${CHART_NOTE}</p>
+  <div><div class="key"><span><i class="k-line"></i>what happened</span><span><i class="k-dots"></i>what could have happened</span><span><i class="k-gap"></i>the difference better care could make</span></div>
+  <p class="method">Curve shapes are my own sketch of how I felt, not measurements. Points 3 to 5 sit inside the 15 to 18 October stay, so their exact days are approximate. Only days I have notes for are shown.</p></div>
+  <p class="theory">The dotted line is a possible future, not a prediction. Design ethnography takes a non-predictive view of futures, aiming to imagine and open up possibilities instead of forecasting one outcome (Pink et al., 2022, p. 2).</p>`);
+noteEl.style.gridColumn = "2 / -1";
+nr0.appendChild(noteEl);
+
 
 // lanes
 const ar = mkRow("lane", "What happened");
@@ -113,10 +117,19 @@ cellsFor(ar, (c, i) => {
   const a = c.actual;
   if (c.empty) return "";
   const v = interp(CURVE_NOW, i + 0.5);
-  return `<div class="card ac">${a.n ? `<span class="badge">${a.n}</span>` : ""}<p>${a.text}</p>${a.touched ? `<p class="touch">touched: ${a.touched}</p>` : ""}</div>`;
+  return `<div class="card ac">${a.n ? `<span class="badge">${a.n}</span>` : ""}<p>${a.text}</p>${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}</div>`;
 });
-const nr = mkRow("lane", "What could be");
-cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx"><p>${c.future.text}</p><div class="tags">${c.future.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>`);
+const nr = mkRow("lane", "What could have happened");
+cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx">${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}<p>${c.future.text}</p><div class="tags">${c.future.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>`);
+
+// wishes and barriers, one sticky per stage
+const wr = mkRow("wishrow", "What I wanted<small>and what stopped me</small>");
+WISHES.forEach((w, k) => {
+  const s = STAGES[k];
+  const d = el("div", "sticky", `<p>${w.wish} <span class="but">but&hellip; ${w.but}</span></p>`);
+  d.style.gridColumn = `${s.from + 2} / ${s.to + 3}`;
+  wr.appendChild(d);
+});
 
 // senses heatmap
 const hdr = mkRow("sensesrow", "Senses<small>day by day</small>");
@@ -128,8 +141,7 @@ SENSES.forEach((sn) => {
     return `<div class="cell ${sn.states[i]}" title="${sn.name}: ${sn.states[i]}${proposed ? ", change proposed" : ""}">${proposed ? '<span class="dot nx"></span>' : ""}</div>`;
   });
 });
-tl.insertAdjacentHTML("beforeend", `<div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span></div>`);
-tl.insertAdjacentHTML("beforeend", `<p class="theory">Design lens: the senses blend into one experience instead of working alone, and design that leans mostly on sight leaves people out (Frankel et al., 2023, ch. 7.1). Design ethnography likewise treats sensory and affective experience as relevant material to study (Pink et al., 2022, p. 8). Many blue rings therefore sit in more than one row on the same day, for example touch with taste in the ice lollies.</p>`);
+tl.insertAdjacentHTML("beforeend", `<div class="sfoot"><div class="slegend"><span><i style="background:#c9553a"></i>lost or weaker</span><span><i style="background:#f0b44c"></i>painful or scary</span><span><i style="background:#ece8df"></i>fine</span><span><i style="background:#a8c9a0"></i>coming back</span><span><span class="dot"></span>sensory change proposed</span></div><p class="theory">Design lens: the senses blend into one experience instead of working alone, and design that leans mostly on sight leaves people out (Frankel et al., 2023, ch. 7.1). Design ethnography likewise treats sensory and affective experience as relevant material to study (Pink et al., 2022, p. 8). The kit therefore combines hearing, sight, taste and touch, and many blue rings sit in more than one row on the same day, for example touch with taste in the ice lollies.</p></div>`);
 
 // ---- interactions
 const band = document.getElementById("band");
@@ -179,8 +191,6 @@ $("play").addEventListener("click", async () => {
   playing = false;
 });
 
-// ---- wishes
-$("wishes").innerHTML = WISHES.map((w) => `<div class="sticky"><small>${w.stage}</small><p>${w.wish}</p><p class="but">but... ${w.but}</p></div>`).join("");
 
 // ---- kit illustration
 $("kitart").innerHTML = `
@@ -198,15 +208,41 @@ $("kitart").innerHTML = `
     <text x="385" y="22">schedule screen: knowing</text><text x="385" y="42">what happens when (sight)</text>
     <text x="480" y="108">ice lollies: cold + sweet</text><text x="480" y="128">for a sore throat (taste, touch)</text>
     <text x="440" y="305">sleep mask: dark on demand (sight)</text>
-    <text x="110" y="320">numbing patch before needles (touch)</text>
+    <text x="110" y="320">numbing cream before needles (touch)</text>
   </g>
 </svg>`;
 
 // ---- mediation table + PIT matrix
-$("mtable").innerHTML = `<tr><th>Component</th><th>Senses</th><th>How it mediates</th><th>PIT</th><th>Evidence</th></tr>` +
-  KIT.map((k) => `<tr><td>${k.name}</td><td>${k.senses}</td><td>${k.mediation}</td><td><span class="tagp">${k.pit}</span><div class="evid">${k.pitNote}</div></td><td class="evid">${k.evidence}</td></tr>`).join("");
-const quad = (name, title) => `<div class="q"><h4>${title}</h4>${KIT.filter((k) => k.pit === name).map((k) => `<span class="chip">${k.name}</span>`).join("")}</div>`;
-$("pit").innerHTML = `<div class="ycap">Influence is apparent (top) or hidden (bottom)</div>
-  <div class="axes">${quad("persuasive", "Persuasive")}${quad("coercive", "Coercive")}${quad("seductive", "Seductive")}${quad("decisive", "Decisive")}</div>
-  <div class="cap"><span>weak force</span><span>strong force</span></div>`;
+$("mtable").innerHTML = `<tr><th>Component</th><th>How it mediates</th><th>PIT</th></tr>` +
+  KIT.map((k) => `<tr><td>${k.name}<div class="evid">${k.senses}</div></td><td>${k.mediation} <span class="evid">(${k.evidence})</span></td><td><span class="tagp">${k.pit}</span></td></tr>`).join("");
 $("reflist").innerHTML = REFERENCES.map((r) => `<li>${r}</li>`).join("");
+
+// ---- label backgrounds in the chart (a paper-coloured box behind each label;
+// prints as one clean text layer in the PDF, unlike a stroked halo)
+function labelBoxes() {
+  document.querySelectorAll(".chartrow svg text.lbl").forEach((t) => {
+    if (t.previousSibling && t.previousSibling.classList && t.previousSibling.classList.contains("lblbg")) return;
+    const b = t.getBBox();
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("class", "lblbg");
+    r.setAttribute("x", b.x - 4); r.setAttribute("y", b.y + 1);
+    r.setAttribute("width", b.width + 8); r.setAttribute("height", b.height - 2);
+    r.setAttribute("rx", 4); r.setAttribute("fill", "#faf8f4"); r.setAttribute("fill-opacity", "0.88");
+    t.parentNode.insertBefore(r, t);
+  });
+}
+
+// ---- fit the A3 poster to the window on screen (not in export or print)
+const PAGE_H = Math.round(PAGE_W / Math.SQRT2); // A3 ratio, 1697px
+function fit() {
+  const wrap = $("stageWrap"), page = $("page");
+  if (document.body.classList.contains("export")) { page.style.transform = ""; wrap.style.height = ""; return; }
+  const k = Math.min(1, (window.innerWidth - 24) / PAGE_W);
+  page.style.transform = `scale(${k})`;
+  wrap.style.height = `${PAGE_H * k + 24}px`;
+  wrap.style.width = `${PAGE_W * k}px`;
+}
+window.addEventListener("resize", fit);
+fit();
+
+document.fonts.ready.then(() => { labelBoxes(); window.__ready = true; });

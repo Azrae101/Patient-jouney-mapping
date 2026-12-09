@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patient journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-view="both">
+  <main class="page" id="page">
+    <header class="top">
+      <div>
+        <p class="hand kicker" id="kicker"></p>
+        <h1 id="title"></h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <dl class="meta" id="meta"></dl>
+    </header>
+
+    <div class="legendbar">
+      <div class="key">
+        <span><i class="k-line"></i>what actually happened</span>
+        <span><i class="k-dots"></i>a possible future</span>
+        <span><i class="k-gap"></i>the gap: what design could change</span>
+      </div>
+      <div class="controls">
+        <div class="seg" id="seg">
+          <button data-v="both" class="on">Both</button>
+          <button data-v="actual">What happened</button>
+          <button data-v="future">Possible future</button>
+        </div>
+        <button id="play" class="play">&#9654; Play the calendar</button>
+      </div>
+    </div>
+
+    <section id="timeline" class="tl"></section>
+    <p class="theory legend-theory">The blue line is a possible future, not a prediction. Design ethnography takes a non-predictive view of futures, aiming to imagine and open up possibilities instead of forecasting one outcome (Pink et al., 2022, p. 2).</p>
+    <p class="foot">Curve shapes are my own sketch of how I felt, not measurements. Points 3 to 5 sit inside the 15 to 18 October stay, so their exact days are approximate. The calendar skips 13 and 14 October, so the lines between 12 and 15 October are interpolated.</p>
+
+    <section>
+      <h2>What I wanted, and what stopped me</h2>
+      <div class="wishes" id="wishes"></div>
+    </section>
+
+    <section class="kit">
+      <div class="kit-text">
+        <p class="hand kicker">my sensory product</p>
+        <h2 class="big">The Bedside <mark>Comfort Kit</mark></h2>
+        <p>Handed to young patients when they are admitted. It aims straight at the widest gap on the calendar, the hospital stay, the lowest moment of my journey, when I felt I had lost all autonomy.</p>
+        <p>The idea comes from my own recovery: once I could play Stardew Valley instead of watching TV half asleep, my mood lifted. The kit brings that feeling into the hospital, and the schedule screen means nothing comes as a surprise.</p>
+        <p class="theory">Why several senses: the kit combines hearing, sight, taste and touch so that it supports people with different sensory abilities and states, rather than relying on vision alone (Frankel et al., 2023, ch. 7.1).</p>
+        <p class="theory">The kit does not try to steer my behaviour. It aims to open up new possibilities that connect with activities, feelings and meanings that matter to the person, like playing a game (Pink et al., 2022, p. 9).</p>
+      </div>
+      <div id="kitart"></div>
+    </section>
+
+    <section>
+      <h2>Why it works: mediation theory and Product Impact Tool</h2>
+      <div class="pit-wrap">
+        <table class="mtable" id="mtable"></table>
+        <div class="pit" id="pit"></div>
+      </div>
+    </section>
+
+    <section class="refs">
+      <h2>References</h2>
+      <ol id="reflist"></ol>
+    </section>
+
+    <footer>
+      <span id="foot-left"></span>
+      <span>Structure adapted from Delft Design Guide, &ldquo;Journey Mapping&rdquo;. Mediation: Verbeek (2015). PIT: Tromp, Hekkert and Verbeek (2011).</span>
+    </footer>
+  </main>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

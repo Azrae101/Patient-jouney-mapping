@@ -1,0 +1,407 @@
+Prompt 2 — Improve the patient journey story and contrast
+High priority
+I want you to improve the storytelling and clarity of my patient journey map.
+
+The most important concept is the contrast between:
+1. WHAT ACTUALLY HAPPENED
+2. WHAT COULD HAVE HAPPENED IN A BETTER-DESIGNED PATIENT EXPERIENCE
+The possible future should not simply be a collection of solutions to individual problems. It should represent a more fundamental difference in the patient's experience.
+
+My main feelings and experiences included:
+- I hated not being able to do anything.
+- I felt that I had no autonomy.
+- I sometimes felt like a burden.
+- I felt like a passive observer rather than an active participant in my own experience.
+- Playing Stardew Valley was one of the only things that distracted me and made me feel that I was actually doing something.
+- Better entertainment and TV options could have made the hospital experience less passive.
+- I wanted more opportunities for meaningful activities, distraction and control.
+Interpret these ideas carefully.
+
+The possible future should explore:
+- More autonomy and choice.
+- Opportunities to participate in activities.
+- Entertainment that is more engaging and personally meaningful.
+- Better communication and preparation.
+- More opportunities to feel involved rather than simply being observed or treated.
+Do not make every problem directly related to the proposed solution. Instead, communicate the difference between the experience I had and the experience I would have wanted.
+
+Do not invent personal experiences. Use my existing data as the factual basis.
+
+Rewrite the relevant headings, descriptions and annotations to make this contrast immediately understandable.
+
+
+
+
+Prompt 3 — Correct the recovery and healthcare problems
+Review the recovery stage of my patient journey and correct the information.
+
+Important context:
+
+After the hospital experience, I was told:
+- Not to consume alcohol for the following six months.
+- That I might experience fatigue for some months.
+- That I might experience a sore throat for some months.
+- That swallowing difficulties or voice problems could persist.
+In reality, I felt very fatigued throughout the winter and sometimes had difficulty speaking.
+
+The problem I want to communicate is not that I became ill or experienced symptoms. The problem is how the Danish healthcare system handled information, preparation and follow-up.
+
+For example:
+- There were no follow-up doctor appointments.
+- There was limited ongoing contact after discharge.
+- I had to navigate the recovery period without much structured follow-up.
+Distinguish clearly between:
+1. Medical consequences of the illness.
+2. Problems that the hospital or Danish healthcare system could potentially improve.
+3. Possible design interventions.
+Do not present the illness itself as a design problem.
+
+Do not imply that healthcare professionals could have prevented the medical consequences.
+
+Make the possible future focus on better preparation, follow-up, accessible information and support during recovery.
+
+Keep the wording factual and avoid exaggerating what happened.
+
+
+
+
+Prompt 4 — Correct the negative experience graph and its footnote
+Review the negative experience graph and its accompanying explanation.
+
+I do NOT want the graph to suggest that all negative experiences could have been solved through better healthcare design.
+
+A severe illness will inevitably involve difficult experiences, regardless of how well the hospital is designed.
+
+Keep the negative graph honest.
+
+Add a small explanatory footnote directly underneath the negative graph:
+
+"I did not feel well due to the illness itself. This means that the possibilities for improving the experience are also limited, as not everything can become positive when experiencing a severe illness. Regardless of what healthcare professionals could have done differently, this would still have been a difficult experience."
+
+Make sure this explanation is visually secondary to the graph but remains readable.
+
+Do not create a separate problem category called 'mostly the illness'.
+
+
+
+
+Prompt 5 — Redesign the visual storytelling
+High priority
+I want to make the digital patient journey map more visually engaging and creative.
+
+The website should not look like a digitised version of my physical patient journey map.
+
+The central visual concept must remain the calendar and the comparison between:
+- The actual experience (solid line).
+- The possible future (dotted or otherwise visually distinct line).
+The area between the lines should communicate the difference between the two experiences.
+
+Explore ways to improve the visual storytelling through:
+1. A clear calendar timeline.
+2. Stronger visual differentiation between actual and possible experiences.
+3. Small visual scenes representing different environments:
+   - Home.
+   - Doctor's office.
+   - Hospital.
+   - Recovery at home.
+4. Small illustrations or visual references to Stardew Valley.
+5. More engaging representations of autonomy, entertainment, sensory experiences and participation.
+6. Visual connections between the timeline, experiences and proposed interventions.
+The Stardew Valley reference must be understandable to someone unfamiliar with it. Include a short explanation such as:
+
+"Stardew Valley is a farming and life-simulation computer game that allows players to build, explore, interact and make their own choices."
+
+Use this reference to communicate why meaningful digital entertainment mattered to me during hospitalisation.
+
+Do not use generic AI-generated illustrations of headsets, people or medical equipment.
+
+Prefer:
+- Simple custom vector illustrations.
+- Clean editorial-style drawings.
+- Carefully selected stock photography.
+- Small visual collages.
+- Original illustrations created using SVG, HTML and CSS.
+The result should feel like a thoughtful design project rather than an AI-generated presentation.
+
+Maintain the existing calendar and two-line concept as the main visual focus.
+
+
+
+
+Prompt 6 — Create a visual representation of the proposed solution
+Review the current visual representation of my proposed Bedside Comfort Kit.
+
+I want a more convincing and visually clear representation of the design solution.
+
+Do not use generic AI-generated images of a headset or random medical products.
+
+Instead, create an original illustration of the actual proposed concept, based on the existing project information.
+
+Consider:
+- Drawing the individual kit components yourself using SVG.
+- Showing the objects together as a carefully composed product collection.
+- Using subtle labels to explain the purpose of each object.
+- Showing how the objects support different senses.
+- Making the kit feel like a coherent designed product rather than a collection of unrelated items.
+If the current information is insufficient to draw a component accurately, do not invent its appearance. Use a placeholder and ask me for clarification.
+
+The illustration must be integrated into the website and remain sharp when exported to PNG and PDF.
+
+
+
+
+Prompt 7 — Check academic references and theory
+Conduct an academic reference audit of my patient journey project.
+
+Review all references currently included in the website and PDF.
+
+Pay particular attention to:
+- Frankel et al. (2023).
+- Pink et al. (2022), Design Ethnography, Chapter 1.
+- Verbeek (2015).
+- Tromp et al. (2011).
+- Kuuse et al. (2023).
+- Heuvelmans et al. (2026).
+- Sturge et al. (2025).
+Tasks:
+1. Check whether each reference is bibliographically correct.
+2. Check that the cited publication actually supports the statement associated with it.
+3. Check chapter and page numbers.
+4. Check DOI information where applicable.
+5. Identify missing citations.
+6. Identify claims that are currently unsupported.
+7. Check the mediation theory and product impact classifications.
+8. Check that the mandatory readings are incorporated meaningfully rather than simply listed.
+Do not invent references, DOIs, page numbers or quotations.
+
+If you cannot verify a source, clearly mark it as requiring manual verification.
+
+Create a list of corrections and proposed improvements before changing the references in the project.
+
+
+
+
+Prompt 8 — Improve the writing and remove AI-looking text
+Proofread and improve all written content throughout the patient journey website.
+
+I want the writing to feel natural, thoughtful, academic and personal.
+
+Avoid typical AI-generated writing patterns.
+
+Specifically:
+- Remove unnecessary introductory sentences.
+- Avoid excessive short explanatory text before and after headlines.
+- Avoid unnecessary dots, em dashes and decorative separators.
+- Remove repetitive explanations.
+- Avoid generic design language.
+- Avoid unnecessarily complicated academic wording.
+- Avoid vague phrases such as 'enhance the patient experience' when a more specific description is possible.
+- Keep headings short and meaningful.
+- Make the distinction between actual experience, problem and possible future immediately clear.
+Preserve my personal perspective and the meaning of my experiences.
+
+Do not make the writing sound like a marketing brochure.
+
+Keep the academic terminology where it is necessary for the assignment.
+
+Check grammar, spelling, punctuation and consistency throughout the project.
+
+
+
+
+Prompt 9 — Fix the layout and check every visual element
+Perform a complete visual quality-control review of the website.
+
+Check the full page at:
+- Desktop width.
+- Tablet width.
+- Mobile width.
+- PDF export dimensions.
+- High-resolution PNG export dimensions.
+Specifically inspect:
+1. Text overlapping other text.
+2. Labels overlapping graph lines.
+3. Calendar dates being cut off.
+4. Text extending outside cards.
+5. Number badges being squashed.
+6. Illustrations being clipped.
+7. Inconsistent spacing.
+8. Headings being too close to surrounding elements.
+9. Small text becoming unreadable.
+10. Content being cut off during PDF export.
+Take screenshots of the rendered page and inspect them.
+
+Fix the actual CSS, HTML or JavaScript causing each problem.
+
+Do not simply reduce all font sizes to make things fit.
+
+Maintain a consistent visual hierarchy and comfortable readability.
+
+Important calendar requirement:
+13–14 October must not appear at all. Do not leave empty columns or placeholders for these dates.
+
+Make sure the calendar, both experience lines and sensory heatmap remain correctly aligned after removing those dates.
+
+Also make sure 'Doctor's appointment' fits without being cut off.
+
+
+
+
+Prompt 10 — Add my name and final submission details
+Review the final patient journey website for submission readiness.
+
+Check whether my name is currently included.
+
+If it is not, add my name in an appropriate and subtle position.
+
+Do not guess my name. Ask me if it is not available in the existing project.
+
+Check that:
+- The assignment title is clear.
+- The patient journey is understandable without additional explanation.
+- All visual elements have appropriate labels.
+- References are included.
+- The mandatory readings are represented.
+- The actual experience and possible future are clearly differentiated.
+- The Comfort Kit is explained.
+- The mediation theory and sensory qualities are included.
+- The final design looks intentional and polished.
+Ensure that the high-resolution PNG and PDF can both be generated.
+
+The PNG should be suitable for submission to Canvas.
+
+Do not remove content required by the assignment simply to make the design look cleaner.
+
+
+
+
+Prompt 11 — Final export and GitHub preparation
+Prepare the final version of my patient journey mapping project.
+
+Tasks:
+1. Make sure all HTML, CSS and JavaScript files work correctly.
+2. Check that all assets are stored locally where possible.
+3. Make sure the website works through GitHub Pages.
+4. Test all interactive elements.
+5. Test the print stylesheet.
+6. Export a high-resolution PNG.
+7. Export a PDF.
+8. Check both exports visually after generation.
+9. Ensure no text, illustrations or graph elements are clipped.
+10. Ensure the PDF and PNG contain the same information.
+Keep the source files organised and easy to edit.
+
+Provide a short README explaining:
+- How to run the website locally.
+- How to edit the patient journey data.
+- How to regenerate the PNG.
+- How to regenerate the PDF.
+- How to publish the website using GitHub Pages.
+Do not overwrite the original files without preserving a backup.
+
+At the end, give me a checklist of everything completed and anything I still need to verify personally.
+
+
+
+
+
+Part 3. Things you should personally decide
+There are a few things I would not let Claude decide independently.
+Your personal review checklist
+0 of 9 completed
+0%
+
+
+
+[ ] Confirm that the actual patient experiences are accurately represented.
+[ ] Confirm the interpretation of autonomy, feeling like a burden and being a passive observer.
+[ ] Check that Stardew Valley is represented as meaningful activity and distraction, not merely entertainment.
+[ ] Confirm that the recovery information accurately reflects what you were told and experienced.
+[ ] Verify that every proposed problem is something healthcare could realistically improve.
+[ ] Verify the academic references against the original readings.
+[ ] Confirm the final Comfort Kit illustration represents your actual concept.
+[ ] Confirm your name and assignment details.
+[ ] Review the final PNG and PDF before submission.
+
+Part 4. My strongest design recommendation
+I think the most important thing to communicate in your project is this:
+
+The difference between being a passive patient and being an active participant in your own experience.
+
+That is a much stronger design story than simply saying that the hospital experience could have been more comfortable.
+
+For example:
+The actual experience
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+6
+
+
+
+
+
+
+
+
+
+
+
+- Waiting.
+- Having little control.
+- Feeling like a burden.
+- Limited opportunities to do something meaningful.
+- Relying on Stardew Valley for distraction and a sense of activity.
+  
+  The possible future
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  8
+- Having meaningful choices.
+- Being able to engage in activities.
+- Having access to personally relevant entertainment.
+- Feeling more involved and less passive.
+- Having more autonomy even when physical activity is limited.
+
+I would make this contrast the emotional centre of the calendar and the two lines.
+
+One final suggestion: Don't send all 11 prompts to Claude simultaneously. Start with Prompt 1, then work through the others in order. This reduces the risk of Claude rewriting things you have already approved or changing the meaning of your original patient journey.
