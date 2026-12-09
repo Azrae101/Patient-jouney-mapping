@@ -202,7 +202,9 @@ body[data-view="future"] .gapfill, body[data-view="future"] .gaplabel { opacity:
 .vkey .k-line, .vkey .k-dots, .vkey .k-gap { width: 26px; }
 
 /* notes strip at the bottom of the page */
-.pagenotes { display: grid; grid-template-columns: 60px repeat(4, 1fr); gap: 28px; border-top: 1px solid var(--line); padding-top: 5px; }
+.pagenotes { display: grid; grid-template-columns: 60px 1fr 1.4fr 1fr 1fr; gap: 28px; border-top: 1px solid var(--line); padding-top: 5px; }
 .pagenotes h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .pagenotes p { margin: 0; font-size: 11.5px; line-height: 1.35; color: #555; }
 .pagenotes p b { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; border: 1.2px solid #888; font-size: 9.5px; margin-right: 6px; vertical-align: 1px; color: #555; }
+
+.pagenotes a { color: #2b3fcf; text-decoration: none; }

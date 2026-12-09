@@ -8,7 +8,7 @@ const CONFIG = {
 const META = {
   title: "Two paths through mono",
   subtitle:
-    "In October 2021 I was treated for infectious mononucleosis (mono) in Denmark, first by my GP and then at Odense University Hospital. Read the map as a calendar. The solid line is how I felt. The dotted line is how it could have felt if the care had let me take part instead of only wait.",
+    "In October 2021 I was treated for infectious mononucleosis (mono) in Denmark, first by my GP and then at Odense University Hospital. Read the map as a calendar. The solid line is how I felt. The dotted line is how it could have felt if the care had let me take part instead of only waiting.",
   who: "Me, 17 years old",
   where: "My GP, then Odense Universitetshospital (OUH)",
   when: "11–18 October 2021 and the winter after",
@@ -207,7 +207,7 @@ const WISHES = [
   { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself was the problem. It limited my senses and made me fatigued." },
   { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
   { stage: "3 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something. I felt I had lost all my autonomy: I could not do anything, and I could not sleep.", but: "mostly the reason for this was the fatigue caused by the disease. However, I would also have wanted more control over decisions. The room was very quiet, and the only thing to do was watch German or boring Danish TV. It was especially problematic that I couldn't really sleep, but I couldn't wake up the parent sleeping over (my mom or dad)." },
-  { stage: "4 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "no follow-up, and the only estimate was “a few months of fatigue”." },
+  { stage: "4 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "there was no follow-up afterwards, and the only estimate was “a few months of fatigue”. Moreover, the doctor recommended that I should not drink alcohol for the next 6 months. No other advice for recovery was given." },
 ];
 
 // Comfort Kit analysis, approved 9 Dec 2026.
@@ -225,7 +225,7 @@ const KIT = [
     name: "Headphones with own music",
     senses: "Hearing",
     relation: "Embodied",
-    effect: "I hear the room through them. Invites rest; inhibits the empty quiet. Music can support wellbeing in children’s hospitals, though Kuuse et al. (2023) review live music.",
+    effect: "They become part of how I hear. Invites rest; inhibits the empty quiet. Music can support wellbeing in children’s hospitals, though Kuuse et al. (2023) review live music.",
     pit: "To-the-hand: embodied technology",
   },
   {
@@ -258,9 +258,13 @@ const KIT = [
   },
 ];
 
+// AI-use disclosure, printed in the notes strip.
+const SITE_URL = "https://azrae101.github.io/Patient-jouney-mapping/";
+const AI_NOTE = `AI use: the website (layout, code and text editing) was made with Claude (Anthropic), an AI assistant, prompted step by step through conversation. It did not do anything independently; every change came from my prompts. The experiences, notes, decisions and drawings are my own. Interactive version: <a href="${SITE_URL}">${SITE_URL.replace("https://", "").replace(/\/$/, "")}</a>`;
+
 // Notes printed under the table.
 const KIT_NOTES = [
-  "Framework as applied to healthcare environments by Sturge et al. (2025).",
+  "The relations follow mediation theory as Sturge et al. (2025) apply it to healthcare environments.",
   "Side effects (behind-the-back): screens can keep a tired patient awake, so they need an easy off switch.",
   "Most of the influence is weak and visible, invitations I can take or leave: persuasive rather than coercive in the terms of Tromp et al. (2011).",
 ];

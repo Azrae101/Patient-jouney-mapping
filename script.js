@@ -205,12 +205,15 @@ const kitReady = new Promise((done) => {
 $("mtable").innerHTML = `<tr><th>Component &middot; relation (Verbeek, 2015)</th><th>What it invites and inhibits</th><th>PIT (Dorrestijn &amp; Eggink, 2014)</th></tr>` +
   KIT.map((k) => `<tr><td>${k.name}<div class="sub"><span class="tagp">${k.relation}</span> <span class="evid">${k.senses}</span></div></td><td>${k.effect}</td><td class="pitcell"><b>${k.pit.split(": ")[0]}</b><br>${k.pit.split(": ")[1]}</td></tr>`).join("");
 // ---- notes at the bottom of the page
-$("pagenotes").innerHTML = `<h3>Notes</h3>` + [
-  CHART_NOTE,
-  "Curve shapes are my own sketch of how I felt, not measurements.",
-  "The dotted line is a possible future, not a prediction. Design ethnography takes a non-predictive approach, helping to imagine, anticipate and realise possible futures instead of forecasting one outcome (Pink et al., 2022, p. 2).",
-  KIT_NOTES.join(" "),
-].map((n, k) => `<p><b>${k + 1}</b>${n}</p>`).join("");
+// four columns; the short curve note shares its column with the AI-use note
+const NOTE_COLS = [
+  [CHART_NOTE],
+  ["Curve shapes are my own sketch of how I felt, not measurements.", AI_NOTE],
+  ["The dotted line is a possible future, not a prediction. Design ethnography takes a non-predictive approach, helping to imagine, anticipate and realise possible futures instead of forecasting one outcome (Pink et al., 2022, p. 2)."],
+  [KIT_NOTES.join(" ")],
+];
+let noteN = 0;
+$("pagenotes").innerHTML = `<h3>Notes</h3>` + NOTE_COLS.map((col) => `<div>${col.map((n) => `<p><b>${++noteN}</b>${n}</p>`).join("")}</div>`).join("");
 $("reflist").innerHTML = REFERENCES.map((r) => `<li>${r}</li>`).join("");
 
 // ---- keep every chart label inside its own calendar column, inside the chart,
