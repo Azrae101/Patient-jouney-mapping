@@ -20,7 +20,7 @@ const LEFT = [0];
 CW.forEach((w, i) => LEFT.push(LEFT[i] + w));
 const NC = COLW.length;
 const X = (x) => { const i = Math.min(Math.floor(x), NC - 1); return LEFT[i] + (x - i) * CW[i]; };
-const H = 216, MID = 108, AMP = 86;
+const H = 198, MID = 99, AMP = 80;
 const Y = (v) => MID - v * AMP;
 const interp = (pts, x) => {
   for (let i = 0; i < pts.length - 1; i++) {
@@ -97,7 +97,7 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   const pu = peak + 0.88, px = X(pu), yf = Y(interp(CURVE_NEXT, pu)), ya = Y(interp(CURVE_NOW, pu));
   s += `<g class="gaplabel"><line x1="${px}" x2="${px}" y1="${yf + 8}" y2="${ya - 16}" stroke="#2b3fcf" stroke-width="1.8"/><path d="M${px - 5},${yf + 16} L${px},${yf + 7} L${px + 5},${yf + 16} M${px - 5},${ya - 24} L${px},${ya - 15} L${px + 5},${ya - 24}" fill="none" stroke="#2b3fcf" stroke-width="1.8"/>`;
   // label sits to the left of the arrow, inside the gap; fitLabels() keeps it clear of both lines
-  s += `</g><g class="fit" data-col="${peak}"><text x="${px - 12}" y="${(yf + ya) / 2 - 4}" text-anchor="end" font-size="21" fill="#2b3fcf">the widest gap</text><text x="${px - 12}" y="${(yf + ya) / 2 + 20}" text-anchor="end" font-size="18" fill="#2b3fcf">where the kit is aimed</text></g>`;
+  s += `</g><g class="fit" data-col="${peak}" data-first="1"><text x="${px - 12}" y="${(yf + ya) / 2 + 6}" text-anchor="end" font-size="17" fill="#2b3fcf">the widest gap, where the kit is aimed</text></g>`;
   s += `</g></svg>`;
   cr.insertAdjacentHTML("beforeend", s);
   window.__peak = peak;
@@ -228,7 +228,8 @@ function fitLabels() {
   svg.querySelectorAll(".sketch").forEach((g) => rects.push([+g.dataset.x, +g.dataset.y, +g.dataset.w, +g.dataset.h]));
   svg.querySelectorAll(".gaplabel line").forEach((l) => { const b = l.getBBox(); rects.push([b.x - 6, b.y, b.width + 12, b.height]); });
   const P = 4, M = 6;
-  svg.querySelectorAll(".fit").forEach((t) => {
+  // the widest-gap callout is placed first, so it gets the space inside the gap
+  [...svg.querySelectorAll(".fit")].sort((m, n) => (n.dataset.first ? 1 : 0) - (m.dataset.first ? 1 : 0)).forEach((t) => {
     const b = t.getBBox(), c = +t.dataset.col;
     const lo = LEFT[c] + M, hi = LEFT[c] + CW[c] - M;
     const ylo = Math.max(3, t.dataset.ymin != null ? +t.dataset.ymin + 3 : 3);
