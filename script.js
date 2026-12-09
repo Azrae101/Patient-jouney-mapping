@@ -73,7 +73,6 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#8f897d" stroke-width="1.4"/>`;
   s += `<text x="8" y="${MID - 8}" font-family="Archivo" font-size="11.5" font-weight="700" fill="#4f7a45" class="fit" data-col="0" data-ymax="${MID}">+ positive</text>`;
   s += `<text x="8" y="${MID + 18}" font-family="Archivo" font-size="11.5" font-weight="700" fill="#a8452c" class="fit" data-col="0" data-ymin="${MID}">− negative</text>`;
-  s += scenesSVG(LEFT, H);
   s += `<g clip-path="url(#reveal)">`;
   // gap fill: future forward, actual reversed
   const gapPath = smooth(next) + ` L${now[now.length - 1][0]},${now[now.length - 1][1]} ` + smooth([...now].reverse()).replace(/^M[^ C]+/, "") + " Z";
@@ -217,7 +216,7 @@ $("pagenotes").innerHTML = `<h3>Notes</h3>` + NOTE_COLS.map((col) => `<div>${col
 $("reflist").innerHTML = REFERENCES.map((r) => `<li>${r}</li>`).join("");
 
 // ---- keep every chart label inside its own calendar column, inside the chart,
-// and clear of both curves, the middle line, the points, the drawings and other labels.
+// and clear of both curves, the middle line, the points and other labels.
 // Each label moves as little as possible from the position set in data.js.
 function fitLabels() {
   const svg = document.querySelector(".chartrow svg");
@@ -228,7 +227,6 @@ function fitLabels() {
   });
   rects.push([0, MID - 1, TOTAL, 2]);
   svg.querySelectorAll("circle").forEach((c) => { const r = +c.getAttribute("r"); rects.push([+c.getAttribute("cx") - r, +c.getAttribute("cy") - r, 2 * r, 2 * r]); });
-  svg.querySelectorAll(".sketch").forEach((g) => rects.push([+g.dataset.x, +g.dataset.y, +g.dataset.w, +g.dataset.h]));
   svg.querySelectorAll(".gaplabel line").forEach((l) => { const b = l.getBBox(); rects.push([b.x - 6, b.y, b.width + 12, b.height]); });
   const P = 4, M = 6;
   // the widest-gap callout is placed first, so it gets the space inside the gap
@@ -282,6 +280,4 @@ function fit() {
 window.addEventListener("resize", fit);
 fit();
 
-// my own drawings in the graph (if saved yet): wait for them before exporting
-const sketchReady = Promise.all([...document.querySelectorAll(".sketch image")].map((im) => new Promise((ok) => { im.addEventListener("load", ok); im.addEventListener("error", ok); })));
-Promise.all([document.fonts.ready, kitReady, sketchReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });
+Promise.all([document.fonts.ready, kitReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });
