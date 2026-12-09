@@ -206,7 +206,7 @@ const SENSES = [
 const WISHES = [
   { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself was the problem. It limited my senses and made me fatigued." },
   { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
-  { stage: "3 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something.", but: "being ill, but also having no say in decisions and only German or boring Danish TV." },
+  { stage: "3 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something. I felt I had lost all my autonomy: I could not do anything, and I could not sleep.", but: "mostly the reason for this was the fatigue caused by the disease. However, I would also have wanted more control over decisions. The room was very quiet, and the only thing to do was watch German or boring Danish TV. It was especially problematic that I couldn't really sleep, but I couldn't wake up the parent sleeping over (my mom or dad)." },
   { stage: "4 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "no follow-up, and the only estimate was “a few months of fatigue”." },
 ];
 
