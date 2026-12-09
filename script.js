@@ -101,7 +101,8 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   window.__peak = peak;
 })();
 
-// ---- me: a 17-year-old Danish girl with long blonde hair, walking the solid line during Play
+// ---- me: a 17-year-old Danish girl with long blonde hair. She walks the solid line (what happened);
+// as a blueprint of herself she runs the dotted line (what could have happened)
 // limbs swing with SMIL (paused, in a neutral pose, whenever she is not walking)
 const GIRL_X0 = 34, STEP = "0.72s";
 function swing(deg, cx, cy, phase = 0) {
@@ -109,9 +110,9 @@ function swing(deg, cx, cy, phase = 0) {
   return `<animateTransform attributeName="transform" type="rotate" values="${v.split(";").map((d) => `${d} ${cx} ${cy}`).join(";")}" dur="${STEP}" repeatCount="indefinite"/>`;
 }
 function girl() {
-  const leg = (dark, phase) => `<g>${swing(24, 0, -24, phase)}<path d="M0 -24 L0.6 -4" stroke="${dark ? "#3b5688" : JEANS}" stroke-width="5.6" stroke-linecap="round"/><path d="M-2 -1.6 q0 -2.8 3 -2.8 h2.8 q2.6 0 2.6 2.8 z" fill="#fff" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
-  const arm = (dark, phase) => `<g>${swing(30, 0, -43, phase)}<path d="M0 -43 L0.4 -30" stroke="${dark ? "#e6c63e" : SHIRT}" stroke-width="4.8" stroke-linecap="round"/><path d="M0 -43 L0.4 -30" stroke="${INK}" stroke-width="0.9" stroke-opacity=".35" fill="none"/><circle cx="0.5" cy="-28.4" r="2.3" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/></g>`;
-  return `<g id="girl" pointer-events="none"><g class="girlbody">` +
+  const leg = (dark, phase) => `<g>${swing(24, 0, -24, phase)}<path class="limb" d="M0 -24 L0.6 -4" stroke="${dark ? "#3b5688" : JEANS}" stroke-width="5.6" stroke-linecap="round"/><path d="M-2 -1.6 q0 -2.8 3 -2.8 h2.8 q2.6 0 2.6 2.8 z" fill="#fff" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+  const arm = (dark, phase) => `<g>${swing(30, 0, -43, phase)}<path class="limb" d="M0 -43 L0.4 -30" stroke="${dark ? "#e6c63e" : SHIRT}" stroke-width="4.8" stroke-linecap="round"/><path d="M0 -43 L0.4 -30" stroke="${INK}" stroke-width="0.9" stroke-opacity=".35" fill="none"/><circle cx="0.5" cy="-28.4" r="2.3" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/></g>`;
+  return `<g id="girl" pointer-events="none"><g id="girlLean"><g class="girlbody">` +
     `<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0;0 -1.4;0 0" dur="${STEP}" repeatCount="indefinite"/>` +
     `<ellipse cx="1" cy="0.5" rx="11" ry="2.2" fill="#000" fill-opacity=".12"/>` +
     // long hair behind the back, bouncing a little as she walks
@@ -126,21 +127,31 @@ function girl() {
     // head: fair skin, side profile facing right
     `<path d="M-6.2 -55.5 A8.6 8.6 0 0 1 9.4 -58.4 L10.6 -54 L9.2 -53.4 L9.6 -50.6 Q8.4 -47 3.6 -46.8 Q-3.6 -46.8 -6.4 -51.5 Z" fill="${SKIN}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>` +
     `<circle cx="5.6" cy="-55" r="1.05" fill="${INK}"/><path d="M4.2 -57.6 q1.6 -1 3.1 -.2" fill="none" stroke="${HAIR_D}" stroke-width=".9" stroke-linecap="round"/>` +
-    `<circle cx="4.6" cy="-51.4" r="1.9" fill="#f29a8e" fill-opacity=".45"/><path d="M7.4 -49.6 q1 .5 1.9 -.2" fill="none" stroke="${INK}" stroke-width=".8" stroke-linecap="round"/>` +
+    `<circle cx="4.6" cy="-51.4" r="1.9" fill="#f29a8e" fill-opacity=".45"/><path id="mouthFlat" d="M7.3 -49.5 h2" fill="none" stroke="${INK}" stroke-width=".85" stroke-linecap="round"/><path id="mouthSmile" d="M6.7 -50.2 q1.3 1.5 2.9 0" fill="none" stroke="${INK}" stroke-width=".95" stroke-linecap="round"/>` +
     // hair on top, with a side fringe, and an ear peeking through
     `<path d="M-7.4 -50.5 C-9.6 -60 -3.6 -65.6 3 -65 C8.6 -64.4 11 -60.6 10.2 -57.2 C7.2 -59.6 2.4 -60.2 0.2 -58 C-0.6 -55.6 -2.6 -53.6 -4.2 -51.6 Z" fill="${HAIR}" stroke="${HAIR_D}" stroke-width="1"/>` +
     `<path d="M1 -63.4 C5 -63.2 8 -61.4 9 -59 M-2.6 -62.4 C-5.6 -59.6 -6.6 -56 -6.2 -52.6" fill="none" stroke="${HAIR_D}" stroke-width=".8" stroke-linecap="round"/>` +
     `<ellipse cx="-1.2" cy="-53.4" rx="1.6" ry="2.2" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/>` +
-    `</g></g>`;
+    `</g></g></g>`;
 }
 function pathYAt(path, x) {
   let lo = 0, hi = path.getTotalLength();
   for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (path.getPointAtLength(m).x < x) lo = m; else hi = m; }
   return path.getPointAtLength(lo).y;
 }
+let girlLine = ".ac path";
+function girlMode(future) {
+  girlLine = future ? ".nx path" : ".ac path";
+  $("girl").classList.toggle("blueprint", future);
+  $("girlLean").setAttribute("transform", future ? "rotate(6 0 -2)" : "");
+  $("girl").querySelectorAll("animateTransform").forEach((a) => a.setAttribute("dur", future ? "0.42s" : STEP));
+}
 function placeGirl(x) {
   x = Math.max(GIRL_X0, Math.min(TOTAL - 14, x));
-  $("girl").setAttribute("transform", `translate(${x.toFixed(1)},${pathYAt(cr.querySelector(".ac path"), x).toFixed(1)})`);
+  const y = pathYAt(cr.querySelector(girlLine), x), happy = y < MID; // above the middle line = feeling good
+  $("girl").setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  $("mouthSmile").setAttribute("display", happy ? "inline" : "none");
+  $("mouthFlat").setAttribute("display", happy ? "none" : "inline");
 }
 function walking(on) { const svg = cr.querySelector("svg"); if (on) svg.unpauseAnimations(); else { svg.pauseAnimations(); svg.setCurrentTime(0); } }
 cr.querySelector("svg").insertAdjacentHTML("beforeend", girl());
@@ -209,6 +220,7 @@ WISHES.forEach((w, k) => {
   const s = STAGES[k];
   const d = el("div", "sticky", `<p>${w.wish} <span class="but">but&hellip; ${w.but}</span></p>`);
   d.style.gridColumn = `${s.from + 2} / ${s.to + 3}`;
+  d.dataset.from = s.from; // during Play it appears when I reach the stage
   wr.appendChild(d);
 });
 
@@ -344,33 +356,41 @@ document.querySelectorAll(".kit-text, .why").forEach((sec) => {
   sec.addEventListener("mouseleave", () => document.querySelectorAll(".kithl").forEach((e) => e.classList.remove("kithl")));
 });
 
-// ---- Play: a guided tour, drawing the lines day by day and opening each day
-let playing = false, stopRequested = false;
+// ---- Play: two journeys. Each draws the lines day by day while I walk (or, as a blueprint, run) along my line
+let playing = null, stopRequested = false;
 const rr = document.getElementById("revealRect");
+const PLAY = { actual: { btn: "play", label: "&#9654; Happened" }, future: { btn: "playFuture", label: "&#9654; Could have" } };
 const tween = (from, to, ms) => new Promise((res) => { walking(true); const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / ms), x = from + (to - from) * k; rr.setAttribute("width", x); placeGirl(x - 12); if (k < 1) requestAnimationFrame(f); else { walking(false); res(); } })(t0); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function stopPlay() { if (playing) stopRequested = true; }
-$("play").addEventListener("click", async () => {
-  if (playing) { stopPlay(); return; }
-  playing = true; stopRequested = false; $("play").textContent = "■ Stop";
+function setView(v) {
+  document.body.dataset.view = v;
+  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x.dataset.v === v));
+}
+async function play(mode) {
+  if (playing) { const same = playing === mode; stopPlay(); if (same) return; while (playing) await wait(50); }
+  playing = mode; stopRequested = false; $(PLAY[mode].btn).textContent = "■ Stop";
   if (openCol != null) closeDay(); closeZoom();
-  document.body.dataset.view = "both";
-  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x.dataset.v === "both"));
+  setView(mode); girlMode(mode === "future");
+  const fast = mode === "future"; // running
   rr.setAttribute("width", 0); placeGirl(GIRL_X0);
-  document.querySelectorAll("[data-col]").forEach((e) => e.classList.add("later"));
+  document.querySelectorAll("[data-col], .sticky").forEach((e) => e.classList.add("later"));
   let prev = 0;
   for (let i = 0; i < NC && !stopRequested; i++) {
-    document.querySelectorAll(`[data-col="${i}"]`).forEach((e) => e.classList.remove("later"));
-    await tween(prev, LEFT[i + 1] + 10, 900);
+    document.querySelectorAll(`[data-col="${i}"], .sticky[data-from="${i}"]`).forEach((e) => e.classList.remove("later"));
+    await tween(prev, LEFT[i + 1] + 10, fast ? 620 : 900);
     prev = LEFT[i + 1] + 10;
     if (stopRequested) break;
     for (let t = 0; t < 12 && !stopRequested; t++) await wait(100); // a short pause on each day
   }
   rr.setAttribute("width", TOTAL + 20); walking(false);
-  if (stopRequested) placeGirl(GIRL_X0); // stopped early: back to the start; a finished walk ends at the finish
+  if (stopRequested) { girlMode(false); placeGirl(GIRL_X0); setView("both"); } // stopped early: back to the start
   document.querySelectorAll(".later").forEach((e) => e.classList.remove("later"));
-  playing = false; stopRequested = false; $("play").innerHTML = "&#9654; Play";
-});
+  $(PLAY[mode].btn).innerHTML = PLAY[mode].label;
+  playing = null; stopRequested = false;
+}
+$("play").addEventListener("click", () => play("actual"));
+$("playFuture").addEventListener("click", () => play("future"));
 
 // ---- kit illustration: Clara's own drawing, loaded from images/comfort-kit.png
 // (until that file exists, a clearly marked placeholder is shown instead)
@@ -472,4 +492,3 @@ window.addEventListener("resize", fit);
 fit();
 
 Promise.all([document.fonts.ready, kitReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });
-    

@@ -120,6 +120,7 @@ mark { background: linear-gradient(transparent 62%, #ffe14d 62%); color: inherit
 .wishrow { border-bottom: 1px solid var(--line); padding: 5px 0; }
 .sticky { margin: 0 6px; background: var(--note); padding: 6px 12px 7px; box-shadow: 0 1px 3px rgba(0,0,0,.12); font-size: 13px; }
 .sticky p { margin: 0; }
+.sticky { transition: opacity .4s; }
 .sticky .but { font-family: "Caveat", cursive; color: var(--red-ink); font-size: 19px; line-height: 1; }
 
 /* senses heatmap */
@@ -340,3 +341,18 @@ body:not(.export) .zoomable { cursor: zoom-in; }
   background: #d63a2f; color: #fff; font-size: 30px; line-height: 44px; padding: 0; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
 .zoomclose:hover { background: #b52b21; }
 @media print { .zoom { display: none !important; } }
+
+/* ===== two Play buttons; the blueprint me on the dotted line ===== */
+.play { border-color: var(--ink); color: var(--ink); }
+.play:hover { background: #ece8df; }
+.play.future { border: 1.5px dashed var(--blue); color: var(--blue); }
+.play.future:hover { background: var(--blue-soft); }
+#girl.blueprint * { stroke: #2b3fcf; stroke-dasharray: 3 1.2; fill: #eef1ff; }
+#girl.blueprint [fill="none"] { fill: none; }
+#girl.blueprint .limb { stroke: #b4c0f4; stroke-dasharray: none; }
+#girl.blueprint ellipse[fill="#000"] { display: none; }
+#girl.blueprint circle[r="1.05"] { fill: #2b3fcf; stroke: none; }
+#girl.blueprint [fill="#f29a8e"] { display: none; }
+#girl.blueprint #mouthSmile, #girl.blueprint #mouthFlat { stroke-dasharray: none; }
+.seg button, .play, .hint { white-space: nowrap; }
+.controls { gap: 10px; }
