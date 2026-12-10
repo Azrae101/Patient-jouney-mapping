@@ -1,7 +1,18 @@
 /* Game view: a fixed 1920 x 1080 screen, scaled to fit the window. */
+/* Pixelify Sans for letters. Its 2, 5 and 8 look alike, so digits come from Press Start 2P,
+   a pixel font with clear numbers (both SIL Open Font License, see fonts/). */
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url(fonts/PressStart2P.ttf) format("truetype");
+  unicode-range: U+0030-0039;
+  size-adjust: 72%;
+  font-weight: 400 700;
+  font-display: block;
+}
 @font-face {
   font-family: "Pixelify Sans";
   src: url(fonts/PixelifySans.ttf) format("truetype");
+  unicode-range: U+0000-002F, U+003A-10FFFF;
   font-weight: 400 700;
   font-display: block;
 }
@@ -130,3 +141,28 @@ body[data-view="future"] .graph .ac, body[data-view="future"] .graph .gap { opac
 .graph .lbl { font-family: "Archivo", sans-serif; font-size: 17px; font-weight: 600; }
 .graph .pin { font-family: "Caveat", cursive; font-size: 25px; }
 .graph text { pointer-events: none; }
+
+/* the Comfort Kit as a game toolbar along the top of the map; the items in use that day are picked out */
+.kitbar {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 4px; align-items: center;
+  background: #f2c37a; border: 4px solid var(--wood); border-radius: 4px; padding: 5px 6px 5px 10px;
+  box-shadow: inset 0 0 0 2px #ffe0a8, 0 3px 0 var(--wood-d); pointer-events: none; transition: opacity .3s;
+}
+.kitbar.off { opacity: 0; }
+.kitbar .kname { font-family: var(--px); font-size: 15px; color: #5a3418; writing-mode: vertical-rl; transform: rotate(180deg); margin-right: 4px; line-height: 1; }
+.kitbar .slot { width: 52px; height: 52px; display: grid; place-items: center; background: #fbe3b0; border: 3px solid #b07a40; border-radius: 3px; box-shadow: inset 2px 2px 0 #e0b878; }
+.kitbar .slot img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; opacity: .35; filter: grayscale(.7); }
+.kitbar .slot.use { border-color: #d6262a; box-shadow: inset 0 0 0 2px #ff6a5a; }
+.kitbar .slot.use img { opacity: 1; filter: none; }
+
+/* loading screen, shown while the world is built (only on the game's first load, which takes a few seconds) */
+.loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #2a1d14; }
+.loading.out { opacity: 0; transition: opacity .35s; pointer-events: none; }
+.lbox { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 34px 24px; background: var(--parch); border: 5px solid var(--wood); border-radius: 6px; box-shadow: inset 0 0 0 3px var(--wood-l), 0 4px 0 var(--wood-d); font-family: var(--px); color: var(--ink); }
+.lme { width: 58px; image-rendering: pixelated; animation: lhop .5s steps(2) infinite; }
+@keyframes lhop { 50% { transform: translateY(-4px); } }
+.lbox p { margin: 4px 0 0; font-size: 26px; font-weight: 700; }
+.lbox small { font-size: 16px; color: #7a5a3a; }
+.lbar { width: 260px; height: 16px; margin-top: 4px; background: #e8d3a0; border: 3px solid var(--wood-d); border-radius: 2px; }
+.lbar i { display: block; height: 100%; width: 4%; background: #6cb83a; box-shadow: inset 0 -3px 0 #4a8a2a; transition: width .3s steps(6); }
+@media (prefers-reduced-motion: reduce) { .lme { animation: none; } }

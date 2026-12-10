@@ -23,17 +23,19 @@ The calendar compares two lines. The solid line shows how I felt. The dotted lin
 
 ## Game view: walk through Odense
 
-`journey.html` shows the same journey as a small game. My Stardew Valley character walks across a pixel map of Odense, from home to my GP in the city centre, to OUH and back home. Meanwhile, both feeling lines draw themselves in a large graph underneath. A room scene shows where I was each day, as it was or as it could have been. It uses the same `data.js`, so text changes appear in both views.
+`journey.html` shows the same journey as a small game. My Stardew Valley character walks through Odense Valley, the pixel-art Odense from `Odense Valley.html`, from home to my GP in the city centre, to OUH and back home. Meanwhile, both feeling lines draw themselves in a large graph underneath. A room scene shows where I was each day, as it was or as it could have been. It uses the same `data.js`, so text changes appear in both views.
 
 - Play, pause and step through the days; click or drag on the graph to move through time. Keys: space, arrows, 1–3 for the views.
 - "Follow me" keeps the camera on me; "Whole map" shows all of Odense. Drag to pan, scroll to zoom.
-- Places, routes and the room scene for each day are in the `GAME` section at the end of `data.js` (pixel positions on `images/odense-pixel-map.png`).
+- The world (tiles, houses, trees, the doctor's office and OUH) comes from `Odense Valley.html`, copied into `valley.js` without its player and controls. If the world in that page changes, copy it into `valley.js` again.
+- Places, routes and the room scene for each day are in the `GAME` section at the end of `data.js` (pixel positions in the 5664 × 3040 world). Routes are found in the world itself: along paths and roads where possible, across bridges, and never through water, a house, a roof or a tree. Days with a walk last long enough for a steady walking pace.
 - The health and energy bars (`images/HealthBar.png`, top right of the map) fill and change colour (green, yellow, red) with the levels in `GAME.bars` (what happened) and `GAME.barsFuture` (the possible future) in `data.js`. In the possible future they still drop in hospital, but less, and energy returns sooner. In the "Both" view a dashed blue mark shows the possible-future level.
-- The room scenes are drawn in code (`drawRoom` in `journey.js`), with my avatar shrunk to its sprite size. The walk animation is built from my four character pictures.
+- The room scenes are drawn in code (`drawRoom` in `journey.js`), with my avatar shrunk to its sprite size (each small pixel takes the colour that covers most of its block, so eyes and outlines survive). The walk animation is built from my four character pictures.
+- The Comfort Kit items are pixel pictures in `images/kit/`, made from the originals in `Comfort-kit-items/` (trimmed; the sleep mask's white background removed; the three lollies put side by side). On the poster they form the kit tray, labelled from `KIT` in `data.js` (`img`, `short`). In the game they appear in the possible-future hospital rooms and in the Comfort Kit toolbar on the map, which picks out the items used each day (`kit` in `GAME.days`).
 - The character pictures are `images/me-front.png`, `me-back.png`, `me-left.png` and `me-right.png`.
-- The pixel font is Pixelify Sans (SIL Open Font License, see `fonts/PixelifySans-OFL.txt`).
+- The pixel font is Pixelify Sans, with digits from Press Start 2P because Pixelify's 2, 5 and 8 look alike (both SIL Open Font License, see `fonts/*-OFL.txt`).
 
-The map image must be served over http (GitHub Pages, or `python -m http.server`) for the autumn and winter colours. When opened straight from the file, a simple tint is used instead.
+The autumn and winter versions of the world are recoloured in the browser when the page loads (about two seconds), separately for the ground and for the trees and houses on it.
 
 ## View it locally
 
@@ -68,4 +70,4 @@ This writes `patient-journey.pdf` (one A3 landscape page, with real text you can
 
 ## AI use
 
-The website (layout, code and text editing) was made with Claude (Anthropic), an AI assistant, prompted step by step through conversation. It did not do anything independently; every change came from my prompts. The experiences, notes, decisions and drawings are my own.
+The website (layout, code and text editing) was made with Claude (Anthropic), an AI assistant, prompted step by step through conversation. It did not do anything independently; every change came from my prompts. The experiences, notes and decisions are my own, and the pixel art is either from Stardew Valley (© ConcernedApe) or inspired by it.

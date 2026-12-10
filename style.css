@@ -345,15 +345,12 @@ body:not(.export) .zoomable { cursor: zoom-in; }
 /* ===== two Play buttons; the blueprint me on the dotted line ===== */
 .play { border-color: var(--ink); color: var(--ink); }
 .play:hover { background: #ece8df; }
-.play.future { border: 1.5px dashed var(--blue); color: var(--blue); }
-.play.future:hover { background: var(--blue-soft); }
-#girl.blueprint * { stroke: #2b3fcf; stroke-dasharray: 3 1.2; fill: #eef1ff; }
-#girl.blueprint [fill="none"] { fill: none; }
-#girl.blueprint .limb { stroke: #b4c0f4; stroke-dasharray: none; }
-#girl.blueprint ellipse[fill="#000"] { display: none; }
-#girl.blueprint circle[r="1.05"] { fill: #2b3fcf; stroke: none; }
-#girl.blueprint [fill="#f29a8e"] { display: none; }
-#girl.blueprint #mouthSmile, #girl.blueprint #mouthFlat { stroke-dasharray: none; }
+/* 2px dashes and a soft fill: at the small on-screen scale a thinner dashed edge fades away */
+.play.future { border: 2px dashed var(--blue); color: var(--blue); background: var(--blue-soft); padding: 5.5px 14.5px; }
+.play.future:hover { background: #dfe4ff; }
+/* the blueprint me: my sprite in blueprint blue, see-through */
+#girl.blueprint image { filter: grayscale(1) sepia(1) hue-rotate(185deg) saturate(5) brightness(1.15); opacity: .82; }
+#girl.blueprint ellipse { display: none; }
 .seg button, .play, .hint { white-space: nowrap; }
 .controls { gap: 10px; }
 
@@ -370,3 +367,20 @@ body:not(.export) .sway:hover { animation: sway 3.6s ease-in-out infinite; box-s
 
 /* link to the game view (journey.html) */
 .play.walk { text-decoration: none; background: #ffe14d; border-color: var(--ink); }
+
+/* the Comfort Kit as pixel items in inventory slots */
+.kit-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: #efe7d6; border: 2px solid #c9b99a; border-radius: 10px; }
+.kit-slot { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.kit-pic { width: 100%; height: 62px; background: #fbf7ee; border: 1.5px solid #d8ccb4; border-radius: 6px; padding: 6px; box-sizing: border-box; }
+.kit-pic img { display: block; width: 100%; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.kit-slot figcaption { font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.15; }
+
+/* Comfort Kit section: text and design lens stacked on the left, the kit tray filling the right column */
+.kitwrap { grid-template-columns: 560px 184px; grid-template-areas: "text art" "lens art"; grid-template-rows: auto minmax(0, 1fr); row-gap: 6px; }
+.kitwrap .kit-text { grid-area: text; }
+.kitwrap #kitart { grid-area: art; display: flex; min-height: 0; align-self: stretch; height: 100%; }
+.kitwrap .kitlens { grid-area: lens; grid-column: auto; align-self: start; margin: 0; }
+.kit-tray { flex: 1; min-height: 0; height: 100%; box-sizing: border-box; align-self: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+.kit-slot { min-height: 0; }
+.kit-pic { flex: 1; height: auto; min-height: 0; position: relative; }
+.kit-pic img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }

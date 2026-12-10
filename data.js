@@ -116,7 +116,7 @@ const COLS = [
       touched: "Bed, duvet, pillow, the daily blood test.",
     },
     future: {
-      text: "The schedule screen shows when the next blood test, meal and visit come, so I can prepare. Numbing cream before the needle, and an ice lolly I can actually swallow.",
+      text: "The schedule screen shows when the next blood test, meal and visit come, so I can prepare. Numbing cream before the needle, and an ice lolly.",
       kit: true,
       tags: ["sight", "touch", "taste"],
     },
@@ -216,6 +216,8 @@ const WISHES = [
 const KIT = [
   {
     name: "Tablet with games",
+    img: "images/kit/tv.png", // pixel picture, made from Comfort-kit-items/
+    short: "Games &amp; TV",
     senses: "Sight, hearing, touch",
     relation: "Alterity",
     effect: "I interact with it. Invites doing something and making choices; inhibits passive waiting.",
@@ -223,6 +225,8 @@ const KIT = [
   },
   {
     name: "Headphones with own music",
+    img: "images/kit/headphones.png", // pixel picture, made from Comfort-kit-items/
+    short: "Own music",
     senses: "Hearing",
     relation: "Embodied",
     effect: "They become part of how I hear. Invites rest; inhibits the empty quiet. Music can support wellbeing in children’s hospitals, though Kuuse et al. (2023) review live music.",
@@ -230,6 +234,8 @@ const KIT = [
   },
   {
     name: "Schedule screen",
+    img: "images/kit/schedule.png", // pixel picture, made from Comfort-kit-items/
+    short: "My schedule",
     senses: "Sight",
     relation: "Hermeneutic",
     effect: "I read my day from it. Invites preparing for tests, meals and visits; inhibits surprise.",
@@ -237,6 +243,8 @@ const KIT = [
   },
   {
     name: "Sleep mask",
+    img: "images/kit/sleep-mask.png", // pixel picture, made from Comfort-kit-items/
+    short: "Sleep mask",
     senses: "Sight, touch",
     relation: "Embodied",
     effect: "Invites sleep, the thing I lost most; inhibits light from the ward.",
@@ -244,6 +252,8 @@ const KIT = [
   },
   {
     name: "Flavoured ice lollies",
+    img: "images/kit/ice-lollies.png", // pixel picture, made from Comfort-kit-items/
+    short: "Ice lollies",
     senses: "Taste, touch",
     relation: "Embodied",
     effect: "Cold and taste work directly on a sore throat. Invites eating and drinking. A design idea, not a tested claim.",
@@ -251,6 +261,8 @@ const KIT = [
   },
   {
     name: "Numbing cream",
+    img: "images/kit/numbing-cream.png", // pixel picture, made from Comfort-kit-items/
+    short: "Numbing cream",
     senses: "Touch",
     relation: "Background",
     effect: "Works without being noticed. Inhibits needle pain. A design idea, not a tested claim.",
@@ -260,7 +272,7 @@ const KIT = [
 
 // AI-use disclosure, printed in the notes strip.
 const SITE_URL = "https://azrae101.github.io/Patient-jouney-mapping/";
-const AI_NOTE = `AI use: the website (layout, code and text editing) was made with Claude (Anthropic), an AI assistant, prompted step by step through conversation. It did not do anything independently; every change came from my prompts. The experiences, notes, decisions and drawings are my own. Interactive version: <a href="${SITE_URL}">${SITE_URL.replace("https://", "").replace(/\/$/, "")}</a>`;
+const AI_NOTE = `AI use: the website (layout, code and text editing) was made with Claude (Anthropic), an AI assistant, prompted step by step through conversation. It did not do anything independently; every change came from my prompts. The experiences, notes and decisions are my own, and the pixel art is either from Stardew Valley (© ConcernedApe) or inspired by it.`;
 
 // Notes printed under the table.
 const KIT_NOTES = [
@@ -282,28 +294,30 @@ const REFERENCES = [
   "Verbeek, P.-P. (2015). Beyond interaction: A short introduction to mediation theory. <i>Interactions, 22</i>(3), 26–31. https://doi.org/10.1145/2751314",
 ];
 
-// ---- Game view (journey.html): the same days, walked through a pixel map of Odense.
-// x, y are pixels on images/odense-pixel-map.png (1440 x 784).
+// ---- Game view (journey.html): the same days, walked through Odense Valley (valley.js),
+// the pixel-art Odense from "Odense Valley.html". x, y are pixels in that world (5664 x 3040, 16 px tiles).
 // "home" is a randomly chosen house, not where I actually lived (to protect personal information).
 const GAME = {
-  map: "images/odense-pixel-map.png",
   places: {
-    home: { x: 1040, y: 452, name: "Home*", nums: "1 6 7" },
-    gp: { x: 750, y: 424, name: "My GP", nums: "2" },
-    ouh: { x: 575, y: 652, name: "OUH", nums: "3 4 5" },
+    home: { x: 3768, y: 1648, name: "Home*", nums: "1 6 7" },
+    gp: { x: 2960, y: 1614, name: "My GP", nums: "2", badge: [2846, 1627] }, // the doctor's office door
+    ouh: { x: 2256, y: 2526, name: "OUH", nums: "3 4 5", badge: [2036, 2543] }, // the main entrance
   },
-  // streets walked between places, as map points (reversed automatically for the way back)
+  // door to door (reversed automatically for the way back). The game finds the actual path in the world,
+  // preferring paths and roads, and never through a house, a tree or water.
+  // Add points in between to make a route go a certain way.
   routes: {
-    "home-gp": [[1040, 452], [1030, 462], [990, 448], [930, 442], [860, 440], [800, 436], [760, 436], [750, 424]],
-    "home-ouh": [[1040, 452], [1030, 462], [990, 448], [930, 442], [860, 440], [800, 446], [740, 470], [690, 500], [650, 530], [690, 600], [680, 680], [600, 688], [575, 652]],
+    "home-gp": [[3768, 1648], [2960, 1614]],
+    "home-ouh": [[3768, 1648], [2256, 2526]], // straight to the hospital, not past the doctor
   },
   // one entry per calendar column, same order as COLS
   days: [
     { at: "home", where: "At home", scene: "birthday" },
     { walk: ["home", "gp", "home"], where: "Home, to my GP in the city centre, and back", scene: "gp" },
-    { walk: ["home", "ouh"], where: "Home to Odense University Hospital", scene: "waiting" },
-    { at: "ouh", where: "My room at OUH", scene: "ward" },
-    { at: "ouh", where: "My room at OUH", scene: "visit" },
+    // kit: the Comfort Kit items (picture names in images/kit/) in use that day, in the possible future
+    { walk: ["home", "ouh"], where: "Home to Odense University Hospital", scene: "waiting", kit: ["tv", "headphones", "schedule", "sleep-mask", "ice-lollies", "numbing-cream"] }, // the day I get it
+    { at: "ouh", where: "My room at OUH", scene: "ward", kit: ["headphones", "tv", "sleep-mask"] },
+    { at: "ouh", where: "My room at OUH", scene: "visit", kit: ["schedule", "numbing-cream", "ice-lollies"] },
     { walk: ["ouh", "home"], where: "OUH, back home", scene: "ownbed" },
     { at: "home", where: "At home, autumn break", scene: "laptop" },
     { at: "home", where: "At home, through the winter", scene: "winter", winter: true },

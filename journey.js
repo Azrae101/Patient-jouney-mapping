@@ -26,7 +26,42 @@ const ME = {};
 const meReady = Promise.all(["front", "back", "left", "right"].map((d) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = `images/me-${d}.png`; ME[d] = im; })));
 // my avatar shrunk back to sprite size (16 x 32), so it matches the room pixels
 const AV = document.createElement("canvas"); AV.width = 16; AV.height = 32;
-meReady.then(() => { const g = AV.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(ME.front, 0, 0, 16, 32); AV.ready = true; });
+// The source pictures are screenshots, about 5.5 screen pixels per game pixel and not on an exact grid,
+// so a plain nearest-neighbour shrink drops or doubles eyes and outlines. Instead each small pixel
+// takes the colour that covers most of its block in the big picture.
+function pixelDown(im, w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const sw = im.naturalWidth, sh = im.naturalHeight;
+  let src;
+  try {
+    const k = document.createElement("canvas"); k.width = sw; k.height = sh; const kg = k.getContext("2d");
+    kg.drawImage(im, 0, 0); src = kg.getImageData(0, 0, sw, sh).data;
+  } catch (e) { g.drawImage(im, 0, 0, w, h); return c; } // file:// blocks pixel reading: fall back
+  const out = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const x0 = Math.floor((x * sw) / w), x1 = Math.max(x0 + 1, Math.floor(((x + 1) * sw) / w));
+    const y0 = Math.floor((y * sh) / h), y1 = Math.max(y0 + 1, Math.floor(((y + 1) * sh) / h));
+    const count = new Map(); let clear = 0, n = 0;
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
+      const i = (yy * sw + xx) * 4; n++;
+      if (src[i + 3] < 128) { clear++; continue; }
+      const key = (src[i] << 16) | (src[i + 1] << 8) | src[i + 2];
+      count.set(key, (count.get(key) || 0) + 1);
+    }
+    if (clear * 2 > n) continue;
+    let best = 0, bn = -1; for (const [key, v] of count) if (v > bn) { bn = v; best = key; }
+    const o = (y * w + x) * 4; out.data[o] = best >> 16; out.data[o + 1] = (best >> 8) & 255; out.data[o + 2] = best & 255; out.data[o + 3] = 255;
+  }
+  g.putImageData(out, 0, 0); return c;
+}
+meReady.then(() => { const g = AV.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(pixelDown(ME.front, 16, 32), 0, 0); AV.ready = true; });
+
+// the Comfort Kit items (images/kit/, from Comfort-kit-items/), shrunk to room size
+const KITSIZE = { tv: [20, 30], headphones: [17, 13], schedule: [12, 17], "sleep-mask": [12, 5], "ice-lollies": [13, 6], "numbing-cream": [8, 11] };
+const KITPX = {};
+const kitName = (k) => k.img.split("/").pop().replace(".png", "");
+KIT.forEach((k) => { const im = new Image(); im.onload = () => { const [w, h] = KITSIZE[kitName(k)]; KITPX[kitName(k)] = pixelDown(im, w, h); if (window.__ready) updateDay(true); }; im.src = k.img; });
 
 const OL = "#3b2416"; // the dark brown outline used on everything
 const PERSON = [
@@ -63,7 +98,7 @@ const WALK = {};
 meReady.then(() => ["front", "back", "left", "right"].forEach((d) => {
   const im = ME[d], w = Math.max(16, Math.round((im.naturalWidth * 32) / im.naturalHeight));
   const base = document.createElement("canvas"); base.width = w; base.height = 32;
-  const bg = base.getContext("2d"); bg.imageSmoothingEnabled = false; bg.drawImage(im, 0, 0, w, 32);
+  const bg = base.getContext("2d"); bg.imageSmoothingEnabled = false; bg.drawImage(pixelDown(im, w, 32), 0, 0);
   const frame = (step) => {
     const c = document.createElement("canvas"); c.width = w; c.height = 32; const g = c.getContext("2d");
     const bob = step ? 1 : 0, half = Math.floor(w / 2), legH = 32 - LEG_ROW;
@@ -88,12 +123,17 @@ meReady.then(() => ["front", "back", "left", "right"].forEach((d) => {
 // Timeline: t runs from 0 to NC in calendar-column units, the same units as the curves.
 // =====================================================================================
 const PL = GAME.places;
+const PLANNED = {}; // routes found on the map by planRoutes(), which keep clear of houses
 const routeBetween = (a, b) => {
+  if (PLANNED[`${a}-${b}`]) return PLANNED[`${a}-${b}`];
+  if (PLANNED[`${b}-${a}`]) return [...PLANNED[`${b}-${a}`]].reverse();
   if (GAME.routes[`${a}-${b}`]) return GAME.routes[`${a}-${b}`];
   if (GAME.routes[`${b}-${a}`]) return [...GAME.routes[`${b}-${a}`]].reverse();
   return [[PL[a].x, PL[a].y], [PL[b].x, PL[b].y]];
 };
-const SEGS = [];
+const SEGS = [], WALKLEN = {};
+function buildTimeline() {
+SEGS.length = 0;
 GAME.days.forEach((d, i) => {
   if (d.at) { SEGS.push({ t0: i, t1: i + 1, kind: "in", place: d.at }); return; }
   const stops = d.walk, PRE = 0.08, POST = 0.14, STAY = 0.2;
@@ -111,8 +151,13 @@ GAME.days.forEach((d, i) => {
     if (k > 0) { SEGS.push({ t0: t, t1: t + STAY, kind: "in", place: stops[k] }); t += STAY; }
     const dur = (walkShare * w.len) / total; SEGS.push({ ...w, t0: t, t1: t + dur }); t += dur;
   });
+  WALKLEN[i] = { len: total, share: walkShare };
   SEGS.push({ t0: t, t1: i + 1, kind: "in", place: stops[stops.length - 1] });
 });
+ALL_ROUTES = SEGS.filter((s) => s.kind === "walk").map((s) => s.pts);
+}
+let ALL_ROUTES = [];
+buildTimeline();
 function walkPos(s, dist) {
   let q = 1; while (q < s.cum.length - 1 && s.cum[q] < dist) q++;
   const [x0, y0] = s.pts[q - 1], [x1, y1] = s.pts[q], k = clamp((dist - s.cum[q - 1]) / (s.cum[q] - s.cum[q - 1] || 1), 0, 1);
@@ -132,14 +177,28 @@ let T = 0, playing = false, view = "both", camMode = "follow";
 const futureView = () => view === "future";
 
 // =====================================================================================
-// Map: the pixel map, an autumn version (October) and a winter version (snow)
+// Map: the Odense Valley world (valley.js), an autumn version (October) and a winter version (snow).
+// Without valley.js the older pixel map picture (GAME.map) is used.
 // =====================================================================================
 const mapImg = new Image();
 let AUTUMN = null, WINTER = null, MW = 1440, MH = 784;
 const hash = (x, y) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// the world is drawn once, as two layers, and each season recolours its own copy
+const LAYERS = {};
+const copyOf = (src) => { const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0); return c; };
 function seasonal(img, kind) {
+  if (window.VALLEY) { // the ground and the objects on it are recoloured each by their own rules
+    const c = copyOf(LAYERS.ground), o = copyOf(LAYERS.objects);
+    recolour(c, kind, "ground"); recolour(o, kind, "objects");
+    c.getContext("2d").drawImage(o, 0, 0); return c;
+  }
   const c = document.createElement("canvas"); c.width = MW; c.height = MH;
-  const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+  c.getContext("2d").drawImage(img, 0, 0);
+  return recolour(c, kind, "map");
+}
+// layer "map": a flat picture, where dark green means tree tops; "ground" has no trees; "objects" no grass
+function recolour(c, kind, layer) {
+  const g = c.getContext("2d");
   let id;
   try { id = g.getImageData(0, 0, MW, MH); } catch (e) {
     // opened from file:// in a strict browser: tint instead of recolouring pixel by pixel
@@ -147,22 +206,24 @@ function seasonal(img, kind) {
     g.fillStyle = kind === "winter" ? "rgba(190,210,230,.55)" : "rgba(230,140,40,.45)"; g.fillRect(0, 0, MW, MH);
     return c;
   }
-  const d = id.data;
+  const d = id.data, TREE = layer === "map" ? 0.38 : layer === "objects" ? 2 : -1, WTREE = layer === "map" ? 0.36 : layer === "objects" ? 2 : -1;
   const LEAF = [[214, 120, 46], [196, 78, 44], [226, 178, 58], [150, 140, 52], [96, 128, 58]];
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const i = (y * MW + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2];
+    if (!d[i + 3]) continue;
     const green = gg > r + 14 && gg > b + 14, water = b > r + 40 && b > gg + 10, lum = (r * 0.3 + gg * 0.59 + b * 0.11) / 255;
     if (kind === "autumn") {
       if (!green) continue;
-      if (lum < 0.38) { // tree canopies: patches of orange, red and yellow, some still green
-        const L = LEAF[Math.floor(hash(x >> 3, y >> 3) * LEAF.length)], k = lum / 0.3;
+      if (layer === "objects" && b > r + 12) continue; // fir trees stay green
+      if (lum < TREE) { // tree canopies: patches of orange, red and yellow, some still green
+        const L = LEAF[Math.floor(hash(x >> 3, y >> 3) * LEAF.length)], k = layer === "map" ? lum / 0.3 : 0.55 + lum * 0.9;
         d[i] = L[0] * k; d[i + 1] = L[1] * k; d[i + 2] = L[2] * k;
       } else { // grass turns olive
         d[i] = r * 0.55 + 150 * 0.45 * lum * 1.6; d[i + 1] = gg * 0.8 + 10; d[i + 2] = b * 0.7;
       }
     } else {
-      if (green && lum < 0.36) { // trees: dark evergreen with snow on top
-        const snow = hash(x, y >> 1) < 0.35;
+      if (green && lum < WTREE) { // trees: dark evergreen with snow on top
+        const snow = layer === "map" ? hash(x, y >> 1) < 0.35 : lum > 0.5 || (lum > 0.4 && hash(x >> 1, y >> 1) < 0.3);
         d[i] = snow ? 236 : 54 + lum * 60; d[i + 1] = snow ? 242 : 82 + lum * 70; d[i + 2] = snow ? 248 : 72 + lum * 60;
       } else if (green) { // snow, shaded by the grass texture underneath
         const v = 214 + lum * 44; d[i] = v - 6; d[i + 1] = v; d[i + 2] = v + 8;
@@ -174,9 +235,127 @@ function seasonal(img, kind) {
   return c;
 }
 
+// ---- routes that follow paths and roads and never cross a house.
+// Without valley.js the map picture is read in 4 x 4 pixel cells: grass, path or road, trees, water, or building.
+// A* finds the cheapest way through the points given in GAME.routes, keeping a margin from buildings.
+let CELL = 4;
+// The Odense Valley world says directly what each spot is: its tiles (grass, paving, dirt, road, water)
+// and the footprints of houses, trees and bushes. Cells are half a tile.
+function valleyKinds() {
+  const V = window.VALLEY; CELL = V.TS / 2;
+  const CW = Math.ceil(MW / CELL), CH = Math.ceil(MH / CELL), kind = new Uint8Array(CW * CH);
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+    const t = V.tileAt(Math.floor((cx * CELL) / V.TS), Math.floor((cy * CELL) / V.TS));
+    kind[cy * CW + cx] = t === 5 ? 4 : t >= 2 ? 1 : 0; // water can not be walked; bridges are road tiles
+  }
+  V.solids.forEach(([x, y, w, h]) => {
+    for (let cy = Math.floor(y / CELL); cy <= Math.floor((y + h - 1) / CELL); cy++) for (let cx = Math.floor(x / CELL); cx <= Math.floor((x + w - 1) / CELL); cx++)
+      if (cx >= 0 && cy >= 0 && cx < CW && cy < CH) kind[cy * CW + cx] = 4;
+  });
+  return { kind, CW, CH };
+}
+function planRoutes(img) {
+  let CW, CH, N, kind;
+  if (window.VALLEY) { ({ kind, CW, CH } = valleyKinds()); N = CW * CH; } else {
+  const c = document.createElement("canvas"); c.width = MW; c.height = MH;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+  let d; try { d = g.getImageData(0, 0, MW, MH).data; } catch (e) { return false; } // file:// : keep the routes from data.js
+  CW = Math.ceil(MW / CELL); CH = Math.ceil(MH / CELL); N = CW * CH;
+  const cls = (r, gg, b) => {
+    if (b > r + 40 && b > gg) return 3; // water
+    if (gg > r + 10 && gg >= b) return (r * 0.3 + gg * 0.59 + b * 0.11) / 255 < 0.36 ? 2 : 0; // trees, grass
+    if (Math.abs(r - gg) < 14 && Math.abs(gg - b) < 14 && r > 80 && r < 172) return 1; // road
+    if (r >= 140 && r <= 215 && gg / r >= 0.635 && gg / r <= 0.82 && b / gg >= 0.45 && b / gg <= 0.7) return 1; // dirt path, all its browns (orange roofs are redder)
+    return 4; // a building, or anything else that is not ground
+  };
+  kind = new Uint8Array(N);
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+    const n = [0, 0, 0, 0, 0];
+    for (let y = cy * CELL; y < Math.min(MH, cy * CELL + CELL); y++) for (let x = cx * CELL; x < Math.min(MW, cx * CELL + CELL); x++) { const i = (y * MW + x) * 4; n[cls(d[i], d[i + 1], d[i + 2])]++; }
+    // single flowers are not buildings: a cell is a building when almost half of it is
+    kind[cy * CW + cx] = n[4] >= 7 ? 4 : n[3] >= 8 ? 3 : n[1] >= 6 ? 1 : n[2] >= 8 ? 2 : 0;
+  }
+  // the wooden signs painted on the map are not ground either
+  (GAME.noWalk || []).forEach(([x0, y0, x1, y1]) => { for (let y = Math.floor(y0 / CELL); y <= Math.floor(y1 / CELL); y++) for (let x = Math.floor(x0 / CELL); x <= Math.floor(x1 / CELL); x++) if (x >= 0 && y >= 0 && x < CW && y < CH) kind[y * CW + x] = 4; });
+  // a lone flower or stone is not a building: drop specks with fewer than 3 building cells around them
+  const speck = [];
+  for (let i = 0; i < N; i++) if (kind[i] === 4) {
+    const x = i % CW, y = (i / CW) | 0; let n = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && x + dx >= 0 && y + dy >= 0 && x + dx < CW && y + dy < CH && kind[(y + dy) * CW + x + dx] === 4) n++;
+    if (n < 3) speck.push(i);
+  }
+  speck.forEach((i) => (kind[i] = 0));
+  }
+  // blocked: buildings plus one cell around them; the next ring is allowed but avoided
+  const blocked = new Uint8Array(N), near = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (kind[i] === 4) {
+    const x = i % CW, y = (i / CW) | 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= CW || Y >= CH) continue;
+      if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) blocked[Y * CW + X] = 1; else near[Y * CW + X] = 1;
+    }
+  }
+  const COST = [2, 1, 3.5, 25];
+  const cost = (i) => COST[kind[i] === 4 ? 0 : kind[i]] + (near[i] ? 3 : 0);
+  const free = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && !blocked[y * CW + x];
+  // the open ground of the town: the largest connected free area (not a pocket inside a building)
+  const comp = new Int32Array(N).fill(-1); let main = -1, mainSize = 0;
+  for (let i = 0, id = 0; i < N; i++) if (!blocked[i] && comp[i] < 0) {
+    const q = [i]; comp[i] = id; let n = 0;
+    while (q.length) { const j = q.pop(); n++; const x = j % CW, y = (j / CW) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const X = x + dx, Y = y + dy, k = Y * CW + X; if (free(X, Y) && comp[k] < 0) { comp[k] = id; q.push(k); } }); }
+    if (n > mainSize) { mainSize = n; main = id; } id++;
+  }
+  const open = (x, y) => free(x, y) && comp[y * CW + x] === main;
+  const snap = ([px, py]) => { // nearest open cell, preferring the street in front of (below) a door
+    const x0 = Math.floor(px / CELL), y0 = Math.floor(py / CELL); let best = null, bd = Infinity;
+    for (let dy = -16; dy <= 16; dy++) for (let dx = -16; dx <= 16; dx++) if (open(x0 + dx, y0 + dy)) { const dd = Math.hypot(dx, dy) + (dy < 0 ? 2 : 0); if (dd < bd) { bd = dd; best = [x0 + dx, y0 + dy]; } }
+    return best || [x0, y0];
+  };
+  function astar([sx, sy], [tx, ty]) {
+    const gS = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+    const heap = [], push = (f, i) => { heap.push([f, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
+    const s = sy * CW + sx, t = ty * CW + tx, h = (x, y) => Math.hypot(x - tx, y - ty);
+    gS[s] = 0; push(h(sx, sy), s);
+    while (heap.length) {
+      const [, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === t) break;
+      const x = i % CW, y = (i / CW) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue; const X = x + dx, Y = y + dy;
+        if (!free(X, Y) || (dx && dy && (!free(x + dx, y) || !free(x, y + dy)))) continue; // no cutting corners past a house
+        const j = Y * CW + X, ng = gS[i] + cost(j) * (dx && dy ? Math.SQRT2 : 1);
+        if (ng < gS[j]) { gS[j] = ng; from[j] = i; push(ng + h(X, Y), j); }
+      }
+    }
+    if (from[t] < 0 && s !== t) return null;
+    const out = []; for (let i = t; i >= 0; i = i === s ? -1 : from[i]) out.push([(i % CW) * CELL + CELL / 2, ((i / CW) | 0) * CELL + CELL / 2]);
+    return out.reverse();
+  }
+  // straighten the staircase of cells, but never across a blocked cell
+  const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2); for (let k = 0; k <= n; k++) { const x = a[0] + ((b[0] - a[0]) * k) / n, y = a[1] + ((b[1] - a[1]) * k) / n; if (!free(Math.floor(x / CELL), Math.floor(y / CELL))) return false; } return true; };
+  function simplify(pts, eps = 3) {
+    if (pts.length < 3) return pts;
+    const [a, b] = [pts[0], pts[pts.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    let mi = 0, md = -1;
+    for (let k = 1; k < pts.length - 1; k++) { const dd = Math.abs((b[0] - a[0]) * (a[1] - pts[k][1]) - (a[0] - pts[k][0]) * (b[1] - a[1])) / L; if (dd > md) { md = dd; mi = k; } }
+    if (md <= eps && clear(a, b)) return [a, b];
+    return [...simplify(pts.slice(0, mi + 1), eps).slice(0, -1), ...simplify(pts.slice(mi), eps)];
+  }
+  Object.entries(GAME.routes).forEach(([key, via]) => {
+    let cells = [];
+    for (let k = 0; k < via.length - 1; k++) {
+      const leg = astar(snap(via[k]), snap(via[k + 1]));
+      if (!leg) { console.warn("no clear route for", key); return; }
+      cells = cells.concat(k ? leg.slice(1) : leg);
+    }
+    PLANNED[key] = [via[0], ...simplify(cells), via[via.length - 1]]; // from door to door
+  });
+  return true;
+}
+
 const mapCv = $("map"), mctx = mapCv.getContext("2d");
 let K = 1; // canvas pixels per CSS pixel (stage scale x devicePixelRatio)
-const FOLLOW_Z = 1.85, SP = 1.35; // map zoom when following me; sprite pixel size in map pixels
+const FOLLOW_Z = window.VALLEY ? 2.4 : 1.85, SP = 1.35; // map zoom when following me; sprite pixel size in map pixels
 const cam = { x: PL.home.x, y: PL.home.y, z: FOLLOW_Z };
 const DIALOG_H = 150; // the dialog box covers the bottom of the map
 const fitZ = () => Math.min(mapCv.clientWidth / MW, (mapCv.clientHeight - DIALOG_H) / MH); // whole map, above the dialog box
@@ -193,7 +372,6 @@ function trailUpTo(t) {
   });
   return lines;
 }
-const ALL_ROUTES = SEGS.filter((s) => s.kind === "walk").map((s) => s.pts);
 
 // falling leaves in autumn, snow in winter
 const PARTS = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8, p: Math.random() * 6.28, c: Math.floor(Math.random() * 4) }));
@@ -247,7 +425,7 @@ function drawMap(dt, now) {
   mctx.imageSmoothingEnabled = cam.z < 1.2;
   const winterA = clamp((T - (NC - 1)) / 0.12, 0, 1);
   mctx.drawImage(AUTUMN, 0, 0);
-  if (winterA > 0) { mctx.globalAlpha = winterA; mctx.drawImage(WINTER, 0, 0); mctx.globalAlpha = 1; }
+  if (winterA > 0 && WINTER) { mctx.globalAlpha = winterA; mctx.drawImage(WINTER, 0, 0); mctx.globalAlpha = 1; }
 
   // the whole route, faint, then the part I have walked
   mctx.lineCap = "round"; mctx.lineJoin = "round";
@@ -263,15 +441,16 @@ function drawMap(dt, now) {
   // home sign (GP and OUH already have signs on the map) and day numbers at each place
   signBox(mctx, PL.home.name.toUpperCase(), PL.home.x, PL.home.y + 22, 15); // below the house, so my marker and bubbles fit above it
   badges(mctx, PL.home.nums, PL.home.x + 46, PL.home.y + 22, 9);
-  badges(mctx, PL.gp.nums, 912, 345, 10);
-  badges(mctx, PL.ouh.nums, 846, 497, 10);
+  badges(mctx, PL.gp.nums, PL.gp.badge[0], PL.gp.badge[1], 10);
+  badges(mctx, PL.ouh.nums, PL.ouh.badge[0], PL.ouh.badge[1], 10);
 
   // me
   let headY;
   if (st.walking) {
     const dir = Math.abs(st.dx) > Math.abs(st.dy) ? (st.dx < 0 ? "left" : "right") : st.dy > 0 ? "front" : "back";
-    const frames = WALK[dir] || [ME[dir]], im = frames[Math.floor(st.dist / 6) % frames.length];
-    const h = 34, w = (im.width / im.height) * h;
+    const frames = WALK[dir] || [ME[dir]], im = frames[Math.floor(st.dist / 8) % frames.length];
+    const h = window.VALLEY ? 32 : 34, w = (im.width / im.height) * h; // in the valley one sprite pixel is one map pixel
+    st.x = Math.round(st.x); st.y = Math.round(st.y);
     mctx.fillStyle = "rgba(0,0,0,.25)"; mctx.beginPath(); mctx.ellipse(st.x, st.y, 7, 2.4, 0, 0, 7); mctx.fill();
     mctx.imageSmoothingEnabled = false;
     mctx.drawImage(im, st.x - w / 2, st.y - h, w, h);
@@ -349,6 +528,8 @@ function updateDay(force) {
   $("pcare").innerHTML = c.actual.care ? `<b>Care could improve</b>${c.actual.care}` : "";
   $("psenses").innerHTML = SENSES.map((s) => { const v = s.states[i], prop = c.future.tags.includes(s.name); return `<span class="sense ${v}${prop ? " prop" : ""}" title="${s.name}: ${v}${prop ? ", change proposed" : ""}"><i></i>${s.name}</span>`; }).join("");
   $("pnote").textContent = d.scene === "laptop" ? GAME.stardew : "";
+  const kb = $("kitbar"); kb.classList.toggle("off", !(d.kit && view !== "actual"));
+  if (d.kit) kb.innerHTML = `<span class="kname">Kit</span>` + KIT.map((k) => `<span class="slot${d.kit.includes(kitName(k)) ? " use" : ""}" title="${k.name}"><img src="${k.img}" alt="${k.name}"></span>`).join("");
   drawRoom(d.scene, fut, i);
   setGraphDay(i);
 }
@@ -462,7 +643,6 @@ function bed(x, y, o) {
   if (o.who === "me" && AV.ready) {
     if (o.sit) rc.drawImage(AV, 0, 0, 16, 22, x + 7, y + 3, 16, 22);
     else rc.drawImage(AV, 0, 0, 16, 14, x + 7, y + 6, 16, 14);
-    if (o.headphones) { R(x + 6, y + 7, 18, 1, OL); R(x + 5, y + 12, 3, 4, "#2b3fcf"); R(x + 22, y + 12, 3, 4, "#2b3fcf"); }
   } else if (NPC[o.who]) { rc.drawImage(NPC[o.who], 0, 0, 16, 14, x + 7, y + 6, 16, 14); }
   const qy = y + (o.sit ? 24 : 18), qh = y + 42 - qy, c1 = o.quilt[0], c2 = o.quilt[1];
   box(x + 1, qy, 28, qh, c1);
@@ -487,11 +667,9 @@ function screen(x, y, kind) {
   else [["#e2725b", 14], ["#e0b03a", 10], ["#7fc06a", 16]].forEach(([c, w], k) => { R(x + 3, y + 6 + k * 4, 2, 2, c); R(x + 7, y + 6 + k * 4, w, 2, "#b8c2cc"); });
 }
 const orange = (x, y) => { box(x, y, 4, 4, "#f08a24", "#f6b05a"); R(x + 2, y - 2, 1, 1, "#4a8a3a"); };
-const lolly = (x, y) => { box(x, y, 4, 5, "#f27aa0", "#f6a8c0"); R(x + 1, y + 6, 1, 3, "#d8b07a"); };
-const cream = (x, y) => { box(x, y, 7, 3, "#f4f4f4", null, "#cfd6dc"); R(x + 7, y, 2, 3, "#2b3fcf"); };
-const sleepMask = (x, y) => { box(x, y, 8, 3, "#5a6fd0", "#7f90e0"); };
 const tablet = (x, y) => { box(x, y, 11, 8, "#2a2a2a"); R(x + 1, y + 1, 9, 6, "#7fd06a"); R(x + 2, y + 3, 5, 1, "#8a5a3a"); R(x + 2, y + 5, 5, 1, "#8a5a3a"); R(x + 7, y + 1, 2, 2, "#c9553a"); };
 const laptop = (x, y) => { box(x, y, 14, 9, "#3a3a3a"); R(x + 1, y + 1, 12, 7, "#78b84a"); R(x + 2, y + 3, 7, 1, "#8a5a3a"); R(x + 2, y + 5, 7, 1, "#8a5a3a"); R(x + 10, y + 2, 2, 2, "#c9553a"); box(x - 1, y + 10, 16, 2, "#9a9a9a"); };
+const kit = (name, x, y) => { if (KITPX[name]) rc.drawImage(KITPX[name], x, y); };
 const kitbox = (x, y) => { box(x, y, 14, 9, "#ffe14d", "#fff08a"); R(x + 6, y, 2, 9, "#c9553a"); R(x, y + 3, 14, 2, "#c9553a"); };
 const plan = (x, y) => { box(x, y, 9, 11, "#ffffff"); for (let k = 0; k < 3; k++) { R(x + 1, y + 2 + k * 3, 1, 1, "#4a9a3a"); R(x + 3, y + 2 + k * 3, 5, 1, "#9aa3ab"); } };
 const phoneChart = (x, y) => { box(x, y, 7, 11, "#222"); R(x + 1, y + 1, 5, 9, "#f4f7fb"); [[0, 7], [1, 6], [2, 6], [3, 4], [4, 2]].forEach(([a, b]) => R(x + 1 + a, y + 1 + b, 1, 1, "#2b3fcf")); };
@@ -531,21 +709,21 @@ function drawRoom(scene, fut, i) {
       [18, 34, 50, 66, 82].forEach((x) => chairBlue(x, 22));
       person("me", 34, 38); person("patient", 66, 38);
       shadow(118, 56, 52, 3); box(116, 40, 52, 12, "#f7f3ea", "#ffffff"); box(116, 52, 52, 3, "#b8c2ca", "#dfe6ec"); box(118, 41, 10, 9, "#ffffff"); R(118, 56, 3, 2, OL); R(163, 56, 3, 2, OL);
-      if (fut) { person("nurse", 98, 64); kitbox(84, 54); screen(110, 2, "schedule"); }
+      if (fut) { person("nurse", 98, 64); kitbox(84, 54); kit("schedule", 112, 3); }
       break;
     case "ward": case "visit": {
       const night = scene === "ward" && !fut;
       room("hosp"); windowOut(138, 4, 26, 15, { night });
       if (!night) sunlight(144, 18);
       iv(10, 4, 26, 18);
-      bed(18, 4, { hosp: true, who: "me", headphones: fut && scene === "ward", quilt: ["#cfe0ee", "#bcd3e6"] });
+      bed(18, 4, { hosp: true, who: "me", quilt: ["#cfe0ee", "#bcd3e6"] });
+      if (fut && scene === "ward") kit("headphones", 24, 8);
       stand(58, 24);
       if (scene === "ward") {
-        tv(80, 2, fut);
-        if (fut) { tablet(27, 30); sleepMask(61, 23); lamp(66, 17, true); }
-        else { bed(110, 4, { hosp: true, who: "mum", quilt: ["#9cc48a", "#86b074"] }); zz(132, 4); }
+        if (fut) { shadow(82, 42, 22, 2); kit("tv", 82, 12); tablet(27, 30); kit("sleep-mask", 58, 19); lamp(66, 17, true); }
+        else { tv(80, 2, false); bed(110, 4, { hosp: true, who: "mum", quilt: ["#9cc48a", "#86b074"] }); zz(132, 4); }
       } else {
-        if (fut) { screen(82, 2, "schedule"); lolly(25, 20); cream(61, 25); }
+        if (fut) { kit("schedule", 88, 3); kit("ice-lollies", 23, 22); kit("numbing-cream", 61, 13); }
         else R(31, 18, 2, 2, "#d22");
         person("mum", 86, 62); person("dad", 104, 62);
       }
@@ -647,7 +825,11 @@ function updateGraph() {
 // =====================================================================================
 // Controls and the main loop
 // =====================================================================================
-function dayDuration(i) { const c = COLS[i], len = (futureView() ? c.future.text : c.actual.text).length; return clamp(len * 42, GAME.days[i].walk ? 9000 : 6500, 13000); }
+const WALK_SPEED = 230; // map pixels a second, a brisk Stardew walk
+function dayDuration(i) {
+  const c = COLS[i], len = (futureView() ? c.future.text : c.actual.text).length, read = clamp(len * 42, GAME.days[i].walk ? 9000 : 6500, 13000);
+  const w = WALKLEN[i]; return w ? Math.max(read, (w.len / WALK_SPEED / w.share) * 1000) : read;
+}
 function setT(t) { T = clamp(t, 0, NC - 0.0001); updateDay(); }
 function play() {
   if (T >= NC - 0.01) T = 0;
@@ -694,12 +876,33 @@ function loop(now) {
   drawMap(dt, now); updateDialog(dt); updateGraph(); drawBars(dt);
   requestAnimationFrame(loop);
 }
-mapImg.onload = () => {
-  MW = mapImg.naturalWidth; MH = mapImg.naturalHeight;
-  AUTUMN = seasonal(mapImg, "autumn"); WINTER = seasonal(mapImg, "winter");
-  meReady.then(() => { updateDay(true); window.__ready = true; });
-};
-mapImg.src = GAME.map;
+// The world is built in steps, a frame apart, so the loading screen can show how far it is
+const nextFrame = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)));
+function loadStep(text, part) { $("lstep").textContent = text; $("lfill").style.width = `${Math.round(part * 100)}%`; }
+function loadDone() {
+  const l = $("loading");
+  l.classList.add("out"); setTimeout(() => l.remove(), 400);
+}
+async function mapLoaded(img) {
+  if (window.VALLEY) {
+    loadStep("Building the town", 0.05); await nextFrame();
+    LAYERS.ground = VALLEY.render("ground"); LAYERS.objects = VALLEY.render("objects");
+  }
+  loadStep("Painting Odense in autumn", 0.3); await nextFrame();
+  AUTUMN = seasonal(img, "autumn");
+  loadStep("Letting it snow for the winter", 0.55); await nextFrame();
+  WINTER = seasonal(img, "winter"); delete LAYERS.ground; delete LAYERS.objects; // free the memory
+  loadStep("Finding my way between the houses", 0.8); await nextFrame();
+  if (planRoutes(img)) buildTimeline();
+  await meReady;
+  loadStep("Ready", 1); updateDay(true); window.__ready = true; loadDone();
+}
+if (window.VALLEY) { // build the world after the first frame, so the page shows at once
+  requestAnimationFrame(() => setTimeout(() => { MW = VALLEY.W * VALLEY.TS; MH = VALLEY.H * VALLEY.TS; mapLoaded(null); }, 0));
+} else {
+  mapImg.onload = () => { MW = mapImg.naturalWidth; MH = mapImg.naturalHeight; mapLoaded(mapImg); };
+  mapImg.src = GAME.map;
+}
 document.fonts.load('20px "Pixelify Sans"').then(() => updateDay(true));
 updateDay(true);
 if (/[?&]t=([\d.]+)/.test(location.search)) setT(+RegExp.$1);

@@ -1,4 +1,4 @@
-const SHIRT = "#ffe14d", INK = "#1b1b1b", SKIN = "#fde3cf", HAIR = "#f1d27b", HAIR_D = "#c99f45", JEANS = "#4d6fa8";
+const SHIRT = "#ffe14d", INK = "#1b1b1b";
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 if (/export/.test(location.search)) document.body.classList.add("export");
@@ -101,38 +101,27 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   window.__peak = peak;
 })();
 
-// ---- me: a 17-year-old Danish girl with long blonde hair. She walks the solid line (what happened);
-// as a blueprint of herself she runs the dotted line (what could have happened)
-// limbs swing with SMIL (paused, in a neutral pose, whenever she is not walking)
+// ---- me: my own Stardew Valley character (images/me-right.png), walking to the right.
+// She walks the solid line (what happened); as a blue blueprint of herself she runs the dotted line
+// (what could have happened). The walk is the one from the game: on each step the body bobs up and
+// one boot lifts. Animated with SMIL, paused in the standing pose whenever she is not walking.
 const GIRL_X0 = 34, STEP = "0.72s";
-function swing(deg, cx, cy, phase = 0) {
-  const v = phase ? `0;${-deg};0;${deg};0` : `0;${deg};0;${-deg};0`;
-  return `<animateTransform attributeName="transform" type="rotate" values="${v.split(";").map((d) => `${d} ${cx} ${cy}`).join(";")}" dur="${STEP}" repeatCount="indefinite"/>`;
-}
+const ME_H = 66, ME_W = (ME_H * 94) / 175, ME_LEG = -10.3; // height in graph units; the boots start at ME_LEG
+const meReady = new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = "images/me-right.png"; });
 function girl() {
-  const leg = (dark, phase) => `<g>${swing(24, 0, -24, phase)}<path class="limb" d="M0 -24 L0.6 -4" stroke="${dark ? "#3b5688" : JEANS}" stroke-width="5.6" stroke-linecap="round"/><path d="M-2 -1.6 q0 -2.8 3 -2.8 h2.8 q2.6 0 2.6 2.8 z" fill="#fff" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
-  const arm = (dark, phase) => `<g>${swing(30, 0, -43, phase)}<path class="limb" d="M0 -43 L0.4 -30" stroke="${dark ? "#e6c63e" : SHIRT}" stroke-width="4.8" stroke-linecap="round"/><path d="M0 -43 L0.4 -30" stroke="${INK}" stroke-width="0.9" stroke-opacity=".35" fill="none"/><circle cx="0.5" cy="-28.4" r="2.3" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/></g>`;
-  return `<g id="girl" pointer-events="none"><g id="girlLean"><g class="girlbody">` +
-    `<animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 0;0 -1.4;0 0" dur="${STEP}" repeatCount="indefinite"/>` +
-    `<ellipse cx="1" cy="0.5" rx="11" ry="2.2" fill="#000" fill-opacity=".12"/>` +
-    // long hair behind the back, bouncing a little as she walks
-    `<g>${swing(4, 0, -56)}<path d="M-7.6 -55 C-12.5 -46 -12 -35 -9.2 -27.5 C-6.8 -28.2 -4.4 -30 -3 -33 C-3.8 -39 -2.6 -46 -0.5 -51 Z" fill="${HAIR}" stroke="${HAIR_D}" stroke-width="1"/>` +
-    `<path d="M-8.6 -48 C-9.8 -42 -9.4 -36 -7.6 -31 M-5.6 -50 C-6.6 -44 -6.2 -38 -4.8 -33.5" fill="none" stroke="${HAIR_D}" stroke-width=".8" stroke-linecap="round"/></g>` +
-    leg(true, 1) + arm(true, 0) +
-    // jumper and neck
-    `<rect x="-1.6" y="-49" width="4.2" height="5" fill="${SKIN}"/>` +
-    `<path d="M-6.4 -41 Q-6.6 -46 -2 -46 H3.6 Q7.4 -46 7.2 -41 L7 -24 Q7 -22 5 -22 H-4.6 Q-6.6 -22 -6.6 -24 Z" fill="${SHIRT}" stroke="${INK}" stroke-width="1.2"/>` +
-    `<path d="M-6.6 -25.6 H7" stroke="${INK}" stroke-width=".8" stroke-opacity=".4"/>` +
-    leg(false, 0) + arm(false, 1) +
-    // head: fair skin, side profile facing right
-    `<path d="M-6.2 -55.5 A8.6 8.6 0 0 1 9.4 -58.4 L10.6 -54 L9.2 -53.4 L9.6 -50.6 Q8.4 -47 3.6 -46.8 Q-3.6 -46.8 -6.4 -51.5 Z" fill="${SKIN}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>` +
-    `<circle cx="5.6" cy="-55" r="1.05" fill="${INK}"/><path d="M4.2 -57.6 q1.6 -1 3.1 -.2" fill="none" stroke="${HAIR_D}" stroke-width=".9" stroke-linecap="round"/>` +
-    `<circle cx="4.6" cy="-51.4" r="1.9" fill="#f29a8e" fill-opacity=".45"/><path id="mouthFlat" d="M7.3 -49.5 h2" fill="none" stroke="${INK}" stroke-width=".85" stroke-linecap="round"/><path id="mouthSmile" d="M6.7 -50.2 q1.3 1.5 2.9 0" fill="none" stroke="${INK}" stroke-width=".95" stroke-linecap="round"/>` +
-    // hair on top, with a side fringe, and an ear peeking through
-    `<path d="M-7.4 -50.5 C-9.6 -60 -3.6 -65.6 3 -65 C8.6 -64.4 11 -60.6 10.2 -57.2 C7.2 -59.6 2.4 -60.2 0.2 -58 C-0.6 -55.6 -2.6 -53.6 -4.2 -51.6 Z" fill="${HAIR}" stroke="${HAIR_D}" stroke-width="1"/>` +
-    `<path d="M1 -63.4 C5 -63.2 8 -61.4 9 -59 M-2.6 -62.4 C-5.6 -59.6 -6.6 -56 -6.2 -52.6" fill="none" stroke="${HAIR_D}" stroke-width=".8" stroke-linecap="round"/>` +
-    `<ellipse cx="-1.2" cy="-53.4" rx="1.6" ry="2.2" fill="${SKIN}" stroke="${INK}" stroke-width=".8"/>` +
-    `</g></g></g>`;
+  const steps = (v) => `<animateTransform attributeName="transform" type="translate" values="${v}" dur="${STEP}" calcMode="discrete" repeatCount="indefinite"/>`;
+  const img = (clip) => `<image href="images/me-right.png" x="${(-ME_W / 2).toFixed(2)}" y="${-ME_H}" width="${ME_W.toFixed(2)}" height="${ME_H}" clip-path="url(#${clip})" style="image-rendering:pixelated" preserveAspectRatio="none"/>`;
+  const W2 = ME_W / 2 + 2;
+  return `<g id="girl" pointer-events="none"><defs>` +
+    `<clipPath id="meBody"><rect x="${-W2}" y="${-ME_H - 2}" width="${2 * W2}" height="${ME_H + 2 + ME_LEG}"/></clipPath>` +
+    `<clipPath id="meBootL"><rect x="${-W2}" y="${ME_LEG}" width="${W2}" height="${-ME_LEG + 1}"/></clipPath>` +
+    `<clipPath id="meBootR"><rect x="0" y="${ME_LEG}" width="${W2}" height="${-ME_LEG + 1}"/></clipPath>` +
+    `</defs><g id="girlLean">` +
+    `<ellipse cx="0" cy="0.3" rx="11" ry="2.2" fill="#000" fill-opacity=".14"/>` +
+    `<g>${steps("0 0;0 -1.4;0 0;0 -1.4")}${img("meBody")}</g>` + // body bobs on both steps
+    `<g>${steps("0 0;-0.8 -1.6;0 0;0.4 0")}${img("meBootL")}</g>` + // back boot lifts on the first step
+    `<g>${steps("0 0;0 0;0 0;0.8 -1.6")}${img("meBootR")}</g>` + // front boot on the second
+    `</g></g>`;
 }
 function pathYAt(path, x) {
   let lo = 0, hi = path.getTotalLength();
@@ -148,10 +137,8 @@ function girlMode(future) {
 }
 function placeGirl(x) {
   x = Math.max(GIRL_X0, Math.min(TOTAL - 14, x));
-  const y = pathYAt(cr.querySelector(girlLine), x), happy = y < MID; // above the middle line = feeling good
+  const y = pathYAt(cr.querySelector(girlLine), x);
   $("girl").setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
-  $("mouthSmile").setAttribute("display", happy ? "inline" : "none");
-  $("mouthFlat").setAttribute("display", happy ? "none" : "inline");
 }
 function walking(on) { const svg = cr.querySelector("svg"); if (on) svg.unpauseAnimations(); else { svg.pauseAnimations(); svg.setCurrentTime(0); } }
 cr.querySelector("svg").insertAdjacentHTML("beforeend", girl());
@@ -385,19 +372,12 @@ async function play(mode) {
 $("play").addEventListener("click", () => play("actual"));
 $("playFuture").addEventListener("click", () => play("future"));
 
-// ---- kit illustration: Clara's own drawing, loaded from images/comfort-kit.png
-// (until that file exists, a clearly marked placeholder is shown instead)
+// ---- kit illustration: the six parts of the Comfort Kit as pixel items (images/kit/, from Comfort-kit-items/),
+// laid out like the slots of a game inventory, in the same order as the mediation table
 const kitReady = new Promise((done) => {
-  const box = $("kitart");
-  const img = new Image();
-  img.alt = "Hand-drawn illustration of the Comfort Kit";
-  img.className = "kit-drawing";
-  img.onload = () => { box.innerHTML = ""; box.appendChild(img); done(); };
-  img.onerror = () => {
-    box.innerHTML = `<div class="kit-placeholder"><b>Comfort Kit drawing goes here</b><span>Save it as images/comfort-kit.png</span></div>`;
-    done();
-  };
-  img.src = "images/comfort-kit.png";
+  $("kitart").innerHTML = `<div class="kit-tray">` + KIT.map((k) =>
+    `<figure class="kit-slot"><div class="kit-pic"><img src="${k.img}" alt="${k.name}"></div><figcaption>${k.short}</figcaption></figure>`).join("") + `</div>`;
+  Promise.all([...$("kitart").querySelectorAll("img")].map((im) => im.decode().catch(() => {}))).then(done);
 });
 
 // ---- mediation table + PIT matrix
@@ -484,4 +464,4 @@ function fit() {
 window.addEventListener("resize", fit);
 fit();
 
-Promise.all([document.fonts.ready, kitReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });
+Promise.all([document.fonts.ready, kitReady, meReady]).then(() => { fitLabels(); labelBoxes(); window.__ready = true; });
