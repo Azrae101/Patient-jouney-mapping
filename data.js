@@ -42,7 +42,7 @@ const CONTRAST = {
 };
 
 // Column widths (relative). Index = column. Only days with notes are shown.
-const COLW = [1.05, 1.6, 0.8, 1.05, 1.25, 1.05, 1.4, 1.3, 1.3];
+const COLW = [1.05, 1.55, 1.15, 1.05, 1.2, 1.05, 1.35, 1.2, 1.2];
 
 const STAGES = [
   { n: 1, name: "Sore throat", from: 0, to: 0 },
@@ -86,11 +86,12 @@ const COLS = [
     wd: "", d: "13–14", m: "Oct", // Wednesday and Thursday
     actual: {
       text: "I stayed home for a few days after the doctor's appointment, in case I could get better on my own over time. But my health got worse, until I could no longer swallow any food or even water. So I had to be admitted to the hospital, to get an IV drip with water and receive medicine.",
+      body: "I couldn't feel hungry, just tired.", // interoception: the felt sense of the body's inner state
       touched: "",
     },
     future: {
-      text: "[To write: what could have happened on 13–14 October]", // TODO Clara
-      tags: [],
+      text: "I have clear criteria for when it is necessary, or at least a good idea, to go to the hospital.",
+      tags: ["sight"],
     },
   },
   {
@@ -221,7 +222,7 @@ const SENSES = [
 const WISHES = [
   { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself was the problem. It limited my senses and made me fatigued." },
   { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
-  { stage: "3 Home again", wish: "[To write: what I wanted while I was at home on 13–14 October]", but: "" }, // TODO Clara
+  { stage: "3 Home again", wish: "I wanted to be able to swallow food, water and medicine, and to know when to go to the hospital.", but: "nobody told me the criteria for when I should be admitted to the hospital." },
   { stage: "4 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something. I felt I had lost all my autonomy: I could not do anything, and I could not sleep.", but: "mostly the reason for this was the fatigue caused by the disease. However, I would also have wanted more control over decisions. The room was very quiet, and the only thing to do was watch German or boring Danish TV. It was especially problematic that I couldn't really sleep, but I couldn't wake up the parent sleeping over (my mom or dad)." },
   { stage: "5 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "there was no follow-up afterwards, and the only estimate was “a few months of fatigue”. Moreover, the doctor recommended that I should not drink alcohol for the next 6 months. No other advice for recovery was given. In reality, I felt fatigued and had less energy for a few months over the winter, and on some days I had a sore throat, which made it slightly more difficult to speak clearly or made my voice sound different. It would have been nice to have some more guidance, and to know when to contact the doctor." },
 ];

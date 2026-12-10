@@ -6,7 +6,7 @@ if (/export/.test(location.search)) document.body.classList.add("export");
 // ---- header
 $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memory by ${CONFIG.name}` : "a patient journey, mapped from memory";
 $("title").innerHTML = META.title.replace("mono", "<mark>mono</mark>");
-$("lede").innerHTML = `${META.subtitle}<br>Interactive version: <a href="${SITE_URL}">${SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</a>`;
+$("lede").innerHTML = `${META.subtitle}<br>Interactive version: <a href="${SITE_URL}">${SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</a><span class="notes-link"> &middot; <a href="images/Journey%20map%20Clara%20Holst.jpg" target="_blank" rel="noopener">My paper notes (scan)</a></span>`;
 $("meta").innerHTML = [["Who", META.who], ["Where", META.where], ["When", META.when], ["Method", META.method]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 const side = (k) => { const c = CONTRAST[k]; return `<div class="side ${k}"><p class="side-label">${c.label}</p><h2>${c.title}</h2><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul></div>`; };
 $("contrast").innerHTML = side("actual") + `<div class="arrow" aria-hidden="true">&rarr;</div>` + side("future");
@@ -66,7 +66,7 @@ const cr = mkRow("chartrow", `Feeling<small>up is good, down is bad</small><span
   const now = CURVE_NOW.map((p) => [X(p.x), Y(p.y)]);
   const next = CURVE_NEXT.map((p) => [X(p.x), Y(p.y)]);
   let s = `<svg viewBox="0 0 ${TOTAL} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Caveat, cursive">`;
-  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(43,63,207,.07)"/><rect width="2" height="6" fill="rgba(43,63,207,.26)"/></pattern><clipPath id="reveal"><rect id="revealRect" x="-10" y="-60" width="${TOTAL + 20}" height="${H + 120}"/></clipPath></defs>`;
+  s += `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ecebf1"/><rect width="2" height="6" fill="#c4c8ea"/></pattern><clipPath id="reveal"><rect id="revealRect" x="-10" y="-60" width="${TOTAL + 20}" height="${H + 120}"/></clipPath></defs>`;
   s += `<rect id="band" x="0" y="-60" width="0" height="${H + 120}" fill="rgba(255,225,77,.18)"/>`;
   for (let i = 1; i < NC; i++) s += `<line x1="${LEFT[i]}" x2="${LEFT[i]}" y1="0" y2="${H}" stroke="#d9d5cc" stroke-dasharray="3 5"/>`;
   s += `<line x1="0" x2="${TOTAL}" y1="${MID}" y2="${MID}" stroke="#8f897d" stroke-width="1.2" stroke-dasharray="7 5"/>`;
@@ -186,7 +186,7 @@ cellsFor(ar, (c, i) => {
   if (c.empty) return "";
   const v = interp(CURVE_NOW, i + 0.5);
   const senses = `<div class="sicons">${SENSES.map((sn) => { const st = sn.states[i], prop = c.future.tags.includes(sn.name); return `<span class="si ${st}${prop ? " prop" : ""}" title="${sn.name}: ${st}${prop ? ", change proposed" : ""}">${icon(sn.name)}</span>`; }).join("")}</div>`;
-  return `<div class="card ac">${a.n ? `<span class="badge">${a.n}</span>` : ""}<p>${a.text}</p>${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}${senses}</div>`;
+  return `<div class="card ac">${a.n ? `<span class="badge">${a.n}</span>` : ""}<p>${a.text}</p>${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}${a.body ? `<p class="touch"><b>Interoception</b>${a.body}</p>` : ""}${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}${senses}</div>`;
 });
 const nr = mkRow("lane", "What could have happened");
 cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx">${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}<p>${c.future.text}</p><div class="tags">${c.future.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</div></div>`);
@@ -256,6 +256,7 @@ function openDay(i) {
       <span class="dr-gap">gap: ${gapWord(gapAt(i))}</span></div>
     <section class="dr-ac"><h3>What happened</h3><p>${a.text}</p>
       ${a.care ? `<p class="care"><b>Care could improve</b>${a.care}</p>` : ""}
+      ${a.body ? `<p class="touch"><b>Interoception</b>${a.body}</p>` : ""}
       ${a.touched ? `<p class="touch"><b>Touchpoints</b>${a.touched}</p>` : ""}</section>
     <section class="dr-nx"><h3>What could have happened${f.kit ? ` <span class="kitmark">Comfort Kit</span>` : ""}</h3><p class="hand">${f.text}</p></section>
     <section class="dr-senses"><h3>Senses</h3><ul>${SENSES.map((sn) => { const s2 = sn.states[i], prop = f.tags.includes(sn.name);

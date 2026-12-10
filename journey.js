@@ -526,7 +526,7 @@ function updateDay(force) {
   $("pother").className = "pother nx";
   $("pother").innerHTML = view !== "actual"
     ? `<b>What could have happened${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}</b><p>${c.future.text}</p>` : "";
-  $("pcare").innerHTML = view !== "future" && c.actual.care ? `<b>Care could improve</b>${c.actual.care}` : "";
+  $("pcare").innerHTML = view !== "future" ? (c.actual.body ? `<b>Interoception</b>${c.actual.body}` : "") + (c.actual.care ? `<b>Care could improve</b>${c.actual.care}` : "") : "";
   $("psenses").innerHTML = SENSES.map((s) => { const v = s.states[i], prop = c.future.tags.includes(s.name); return `<span class="sense ${v}${prop ? " prop" : ""}" title="${s.name}: ${v}${prop ? ", change proposed" : ""}"><i></i>${s.name}</span>`; }).join("");
   $("pnote").textContent = d.scene === "laptop" ? GAME.stardew : "";
   const kb = $("kitbar"); kb.classList.toggle("off", !(d.kit && view !== "actual"));

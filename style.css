@@ -60,7 +60,7 @@ mark { background: linear-gradient(transparent 62%, #ffe14d 62%); color: inherit
 .key span { display: inline-flex; align-items: center; gap: 8px; }
 .k-line { width: 38px; height: 0; border-top: 3.5px solid var(--ink); }
 .k-dots { width: 38px; height: 0; border-top: 3px dotted var(--blue); }
-.k-gap { width: 38px; height: 15px; background: repeating-linear-gradient(135deg, rgba(43,63,207,.28) 0 2px, rgba(43,63,207,.07) 2px 6px); }
+.k-gap { width: 38px; height: 15px; background: repeating-linear-gradient(135deg, #c0c4ea 0 2px, #ecebf1 2px 6px); }
 .controls { display: flex; gap: 12px; align-items: center; }
 .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 99px; overflow: hidden; }
 .seg button, .play { font: inherit; font-size: 13px; font-weight: 600; background: transparent; border: 0; padding: 6px 15px; cursor: pointer; color: var(--ink); }
@@ -95,7 +95,7 @@ mark { background: linear-gradient(transparent 62%, #ffe14d 62%); color: inherit
 .chartrow svg { grid-column: 2 / -1; width: 100%; height: auto; overflow: visible; display: block; }
 .gaprow { border-bottom: 2px solid var(--ink); }
 .gaprow .c { display: flex; align-items: flex-end; height: 50px; padding-bottom: 5px; }
-.bar { width: 100%; background: repeating-linear-gradient(135deg, rgba(43,63,207,.35) 0 2px, rgba(43,63,207,.12) 2px 6px); border-top: 3px solid var(--blue); border-radius: 2px 2px 0 0; }
+.bar { width: 100%; background: repeating-linear-gradient(135deg, #b2b7e7 0 2px, #e1e2f0 2px 6px); border-top: 3px solid var(--blue); border-radius: 2px 2px 0 0; }
 .bar.peak { background: var(--blue); }
 
 /* lanes */
@@ -367,6 +367,9 @@ body:not(.export) .sway:hover { animation: sway 3.6s ease-in-out infinite; box-s
 
 /* link to the game view (journey.html) */
 .play.walk { text-decoration: none; background: #ffe14d; border-color: var(--ink); }
+/* link to the scan of the handwritten notes: on screen only */
+.export .notes-link { display: none; }
+@media print { .notes-link { display: none; } }
 
 /* the Comfort Kit as pixel items in inventory slots */
 .kit-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: #efe7d6; border: 2px solid #c9b99a; border-radius: 10px; }
@@ -376,7 +379,7 @@ body:not(.export) .sway:hover { animation: sway 3.6s ease-in-out infinite; box-s
 .kit-slot figcaption { font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.15; }
 
 /* Comfort Kit section: text and design lens stacked on the left, the kit tray filling the right column */
-.kitwrap { grid-template-columns: 560px 184px; grid-template-areas: "text art" "lens art"; grid-template-rows: auto minmax(0, 1fr); row-gap: 6px; }
+.kitwrap { grid-template-columns: 560px 184px; grid-template-areas: "text art" "lens art"; grid-template-rows: auto minmax(0, 1fr); row-gap: 0; }
 .kitwrap .kit-text { grid-area: text; }
 .kitwrap #kitart { grid-area: art; display: flex; min-height: 0; align-self: stretch; height: 100%; }
 .kitwrap .kitlens { grid-area: lens; grid-column: auto; align-self: start; margin: 0; }
