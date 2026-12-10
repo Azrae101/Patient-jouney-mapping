@@ -761,7 +761,6 @@ function drawRoom(scene, fut, i) {
         else { tv(80, 2, false); bed(110, 4, { hosp: true, who: "mum", quilt: ["#9cc48a", "#86b074"] }); zz(132, 4); }
       } else {
         if (fut) { kit("schedule", 88, 3); kit("ice-lollies", 23, 22); kit("numbing-cream", 61, 13); }
-        else R(31, 18, 2, 2, "#d22");
         person("mum", 86, 62); person("dad", 104, 62);
       }
       if (night) { R(0, 0, RW, RH, "rgba(20,28,72,.42)"); tv(80, 2, false); rc.fillStyle = "rgba(150,180,255,.14)"; rc.fillRect(66, 20, 58, 40); }
@@ -891,7 +890,9 @@ function setView(v) {
   updateDay(true);
 }
 document.querySelectorAll("#seg button").forEach((b) => (b.onclick = () => setView(b.dataset.v)));
-$("dialog").onclick = () => { if (typed < fullText.length) typed = fullText.length; else step(1); };
+// keep the Comfort Kit bar sitting just above the dialog box, whatever its height
+new ResizeObserver(([e]) => $("kitbar").style.setProperty("--dialog-h", e.target.offsetHeight + "px")).observe($("dialog"));
+$("dialog").onclick =() => { if (typed < fullText.length) typed = fullText.length; else step(1); };
 document.addEventListener("keydown", (e) => {
   if (e.key === " ") { e.preventDefault(); playing ? pause() : play(); }
   if (e.key === "ArrowRight") step(1);

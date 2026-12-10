@@ -61,11 +61,11 @@ const COLS = [
     wd: "Mon", d: "11", m: "Oct", chip: "birthday",
     actual: {
       n: 1,
-      text: "My birthday, with a sore throat that kept getting worse. I still worked a cashier shift from 16 to 18 and could not eat much of the birthday dinner.",
-      touched: "None myself. My parents booked the doctor.",
+      text: "My birthday, with a worsening sore throat. I still worked a cashier shift and could barely eat the birthday dinner.",
+      touched: "None. My parents booked the doctor.",
     },
     future: {
-      text: "An early check before the appointment, so I am not just waiting it out. Soft, cold food that still tastes good, and something cool for my throat at night.",
+      text: "An early check, so I am not just waiting it out. Soft, cold food and something cool for my throat at night.",
       tags: ["touch", "taste"],
     },
   },
@@ -73,12 +73,12 @@ const COLS = [
     wd: "Tue", d: "12", m: "Oct", chip: "GP",
     actual: {
       n: 2,
-      text: "A nurse checked my throat and measured the infection, then a doctor came in and did the same. Only yoghurt, soup and mælkesnitte (a Danish milk-slice cake) went down. Very tired, not even hungry. My parents comforted me.",
-      care: "They seemed overly surprised by my infection levels, which scared me. I got no clear answers.",
-      touched: "The wooden stick on my tongue, the chair, the room, my parents at reception.",
+      text: "A nurse, then a doctor, checked my throat and infection. Only yoghurt, soup and mælkesnitte went down. Very tired, not hungry.",
+      care: "Their surprise at my infection levels scared me. No clear answers.",
+      touched: "The wooden tongue stick, the chair, the room.",
     },
     future: {
-      text: "One person explains my results with a simple chart, so I understand what is happening and what comes next. A smooth, lightly flavoured tongue depressor instead of the wooden stick.",
+      text: "One person explains my results with a simple chart, so I know what comes next. A smooth, flavoured tongue depressor.",
       tags: ["sight", "taste", "touch"],
     },
   },
@@ -86,12 +86,12 @@ const COLS = [
     wd: "", d: "13–14", m: "Oct", // Wednesday and Thursday
     actual: {
       n: 3,
-      text: "I stayed home for a few days after the doctor's appointment, in case I could get better on my own over time. But my health got worse, until I could no longer swallow any food or even water. So I had to be admitted to the hospital, to get an IV drip with water and receive medicine.",
-      body: "I couldn't feel hungry, just tired.", // interoception: the felt sense of the body's inner state
+      text: "Home for a few days, hoping to get better on my own. Instead I got worse, until I could not swallow food or even water, so I had to be admitted for an IV and medicine.",
+      body: "Not hungry, just tired.", // interoception: the felt sense of the body's inner state
       touched: "",
     },
     future: {
-      text: "I have clear criteria for when it is necessary, or at least a good idea, to go to the hospital.",
+      text: "Clear criteria for when to go to the hospital.",
       tags: ["sight"],
     },
   },
@@ -99,11 +99,11 @@ const COLS = [
     wd: "Fri", d: "15", m: "Oct", chip: "admitted",
     actual: {
       n: 4,
-      text: "Admitted to OUH. A few hours in the waiting room, then a rolling bed, a blood test and an IV. The staff were nice, but I felt sick.",
-      touched: "Blood test, IV, explaining how I felt to the nurse.",
+      text: "Admitted to OUH. Hours in the waiting room, then a bed, a blood test and an IV. Nice staff, but I felt sick.",
+      touched: "Blood test, IV, talking to the nurse.",
     },
     future: {
-      text: "At admission someone tells me what the next days will look like, and I get the Comfort Kit. I set it up myself.",
+      text: "I am told what the next days look like, and I get the Comfort Kit to set up myself.",
       kit: true,
       tags: ["sight", "hearing"],
     },
@@ -112,12 +112,12 @@ const COLS = [
     wd: "Sat", d: "16", m: "Oct",
     actual: {
       n: 5,
-      text: "I could not do anything and could not sleep. A very quiet room with only German or boring Danish TV. I was watching my own stay instead of taking part in it, and at times I felt like a burden.",
+      text: "I could not do anything or sleep. A quiet room with only boring TV. I watched my own stay instead of taking part, and felt like a burden.",
       care: "I had no say in decisions.",
-      touched: "Daily blood test, IV and medicine.",
+      touched: "Blood test, IV, medicine.",
     },
     future: {
-      text: "My body still cannot do much, but I choose: my own music, a TV with real options, a game when I have the energy, the light dimmed when I want to sleep.",
+      text: "My body cannot do much, but I choose: my own music, real TV options, a game, dim light for sleep.",
       kit: true,
       tags: ["hearing", "sight", "touch"],
     },
@@ -126,11 +126,11 @@ const COLS = [
     wd: "Sun", d: "17", m: "Oct",
     actual: {
       n: 6,
-      text: "Slowly feeling a bit better and getting used to the IV. Family visiting. A wine gum to suck on, but not to swallow.",
-      touched: "Bed, duvet, pillow, the daily blood test.",
+      text: "Slowly better and used to the IV. Family visiting. A wine gum to suck on, not swallow.",
+      touched: "Bed, duvet, blood test.",
     },
     future: {
-      text: "The schedule screen shows when the next blood test, meal and visit come, so I can prepare. Numbing cream before the needle, and an ice lolly.",
+      text: "A schedule screen shows the next blood test, meal and visit. Numbing cream before the needle, and an ice lolly.",
       kit: true,
       tags: ["sight", "touch", "taste"],
     },
@@ -139,12 +139,12 @@ const COLS = [
     wd: "Mon", d: "18", m: "Oct", chip: "home",
     actual: {
       n: 7,
-      text: "Discharged. Better already from being out of the hospital, and no more needles. Back in my own bed. I was told not to drink alcohol for six months, and that fatigue, a sore throat, and trouble swallowing or with my voice could last for months.",
-      care: "No follow-up appointment was planned.",
+      text: "Discharged: no more needles, back in my own bed. Told no alcohol for six months, and that fatigue and throat trouble could last for months.",
+      care: "No follow-up planned.",
       touched: "My own bed.",
     },
     future: {
-      text: "I leave with a clear recovery plan: what to expect, for how long, what to watch out for, and a follow-up appointment in the calendar.",
+      text: "A clear recovery plan: what to expect, for how long, what to watch for, and a follow-up appointment.",
       tags: ["sight"],
     },
   },
@@ -152,11 +152,11 @@ const COLS = [
     wd: "Autumn", d: "break", m: "",
     actual: {
       n: 8,
-      text: "Resting for the rest of the autumn break. Playing Stardew Valley on my laptop instead of only watching TV half asleep lifted my mood. I was doing something again. Smell and taste came back quickly, and oranges tasted amazing.",
+      text: "Resting through the autumn break. Playing Stardew Valley instead of half-asleep TV lifted my mood: I was doing something again. Oranges tasted amazing.",
       touched: "Stardew Valley on my laptop.",
     },
     future: {
-      text: "Favourite tastes and smells planned in as they return. The feeling of doing something, which I only found here, is what the hospital stay was missing.",
+      text: "Favourite tastes and smells as they return. Doing something again: what the hospital stay was missing.",
       tags: ["smell", "taste"],
     },
   },
@@ -164,12 +164,12 @@ const COLS = [
     wd: "Through", d: "winter", m: "",
     actual: {
       n: 9,
-      text: "Very tired throughout the winter, and sometimes it was hard to speak.",
-      care: "No follow-up appointments and little contact after discharge. I had to work out my recovery on my own. The only estimate I got was “a few months”.",
+      text: "Very tired all winter, sometimes hard to speak.",
+      care: "No follow-up. I worked out my recovery alone, with only “a few months” as an estimate.",
       touched: "",
     },
     future: {
-      text: "Planned check-ins and an easy way to ask questions. A recovery timeline where I track fatigue, food and my throat, so I can see progress and know when to ask for help.",
+      text: "Planned check-ins, and a timeline to track fatigue, food and throat, so I know when to ask for help.",
       tags: ["sight"],
     },
   },
@@ -223,11 +223,11 @@ const SENSES = [
 ];
 
 const WISHES = [
-  { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself was the problem. It limited my senses and made me fatigued." },
-  { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
-  { stage: "3 Home again", wish: "I wanted to be able to swallow food, water and medicine, and to know when to go to the hospital.", but: "nobody told me the criteria for when I should be admitted to the hospital." },
-  { stage: "4 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something. I felt I had lost all my autonomy: I could not do anything, and I could not sleep.", but: "mostly the reason for this was the fatigue caused by the disease. However, I would also have wanted more control over decisions. The room was very quiet, and the only thing to do was watch German or boring Danish TV. It was especially problematic that I couldn't really sleep, but I couldn't wake up the parent sleeping over (my mom or dad)." },
-  { stage: "5 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "there was no follow-up afterwards, and the only estimate was “a few months of fatigue”. Moreover, the doctor recommended that I should not drink alcohol for the next 6 months. No other advice for recovery was given. In reality, I felt fatigued and had less energy for a few months over the winter, and on some days I had a sore throat, which made it slightly more difficult to speak clearly or made my voice sound different. It would have been nice to have some more guidance, and to know when to contact the doctor." },
+  { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness limited my senses and made me fatigued." },
+  { stage: "2 Doctor's appointment", wish: "I wanted to speak, eat, sleep, go to school and get clear answers.", but: "the staff's surprise at my infection levels scared me." },
+  { stage: "3 Home again", wish: "I wanted to swallow food, water and medicine, and know when to go to the hospital.", but: "nobody told me when I should be admitted." },
+  { stage: "4 Hospitalised at OUH", wish: "I wanted agency, to be able to do something, and to sleep.", but: "mostly the fatigue stopped me. But I also had no say in decisions, the room was quiet with only boring TV, and I couldn't wake the parent sleeping over when I couldn't sleep." },
+  { stage: "5 Recovery at home", wish: "I wanted to know how long recovery would take.", but: "there was no follow-up, only “a few months of fatigue” and no alcohol for six months. I was tired all winter, with a sore throat some days. I wanted guidance, and to know when to contact the doctor." },
 ];
 
 // Comfort Kit analysis, approved 9 Dec 2026.

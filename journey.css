@@ -150,9 +150,10 @@ body[data-view="future"] .graph .ac, body[data-view="future"] .graph .gap { opac
 .graph .pin { font-family: "Caveat", cursive; font-size: 25px; }
 .graph text { pointer-events: none; }
 
-/* the Comfort Kit as a game toolbar along the top of the map; the items in use that day are picked out */
+/* the Comfort Kit as a game toolbar just above the dialog box; the items in use that day are picked out.
+   --dialog-h is kept up to date by journey.js, as the dialog grows with its text */
 .kitbar {
-  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; gap: 4px; align-items: center;
+  position: absolute; left: 50%; bottom: calc(14px + var(--dialog-h, 136px) + 10px); transform: translateX(-50%); display: flex; gap: 4px; align-items: center;
   background: #f2c37a; border: 4px solid var(--wood); border-radius: 4px; padding: 5px 6px 5px 10px;
   box-shadow: inset 0 0 0 2px #ffe0a8, 0 3px 0 var(--wood-d); pointer-events: none; transition: opacity .3s;
 }
