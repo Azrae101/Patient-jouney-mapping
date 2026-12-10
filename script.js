@@ -6,7 +6,9 @@ if (/export/.test(location.search)) document.body.classList.add("export");
 // ---- header
 $("kicker").textContent = CONFIG.showName ? `a patient journey, mapped from memory by ${CONFIG.name}` : "a patient journey, mapped from memory";
 $("title").innerHTML = META.title.replace("mono", "<mark>mono</mark>");
-$("lede").innerHTML = `${META.subtitle}<br>Interactive version: <a href="${SITE_URL}">${SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</a><span class="notes-link"> &middot; <a href="images/Journey%20map%20Clara%20Holst.jpg" target="_blank" rel="noopener">My paper notes (scan)</a></span>`;
+$("lede").innerHTML = `${META.subtitle}<span class="notes-link"><br><a href="images/Journey%20map%20Clara%20Holst.jpg" target="_blank" rel="noopener">My paper notes (scan)</a></span>`;
+$("cta").href = SITE_URL;
+$("cta").innerHTML = `<span class="cta-play" aria-hidden="true">&#9654;</span><span><b>Explore the interactive version</b><span class="cta-url">${SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</span></span>`;
 $("meta").innerHTML = [["Who", META.who], ["Where", META.where], ["When", META.when], ["Method", META.method]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 const side = (k) => { const c = CONTRAST[k]; return `<div class="side ${k}"><p class="side-label">${c.label}</p><h2>${c.title}</h2><ul>${c.points.map((p) => `<li>${p}</li>`).join("")}</ul></div>`; };
 $("contrast").innerHTML = side("actual") + `<div class="arrow" aria-hidden="true">&rarr;</div>` + side("future");

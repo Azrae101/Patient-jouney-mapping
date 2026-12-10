@@ -42,7 +42,7 @@ mark { background: linear-gradient(transparent 62%, #ffe14d 62%); color: inherit
 .meta dd { margin: 0; font-size: 13.5px; }
 
 /* core contrast strip */
-.contrast { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: stretch; align-self: start; } /* boxes hug their text; the free space goes below them */
+.contrast { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: stretch; align-self: start; margin-bottom: 24px; } /* boxes hug their text, with room below them */
 .contrast .side { padding: 14px 22px 12px; border-radius: 6px; }
 .contrast .side.actual { background: #fff; border: 2px solid var(--ink); }
 .contrast .side.future { background: var(--blue-soft); border: 2px dashed var(--blue); color: var(--blue); }
@@ -371,6 +371,15 @@ body:not(.export) .sway:hover { animation: sway 3.6s ease-in-out infinite; box-s
 .play.walk { text-decoration: none; background: #ffe14d; border-color: var(--ink); }
 /* link to the scan of the handwritten notes: on screen only */
 .export .notes-link { display: none; }
+/* call to action for the interactive version: replaces the buttons on the PDF, PNG and printout */
+.cta { display: none; align-items: center; gap: 12px; padding: 8px 20px 8px 10px; background: #ffe14d; border: 2px solid var(--ink); border-radius: 99px; color: var(--ink); text-decoration: none; box-shadow: 3px 3px 0 var(--ink); }
+.cta-play { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #ffe14d; font-size: 14px; padding-left: 3px; box-sizing: border-box; }
+.cta b { display: block; font-size: 17px; font-weight: 800; line-height: 1.1; }
+.cta-url { display: block; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.export .cta { display: inline-flex; }
+.export .controls { display: none; }
+.export .kicker-row { justify-content: flex-start; gap: 56px; } /* the button sits right after the handwritten line */
+@media print { .cta { display: inline-flex; } .controls { display: none !important; } .kicker-row { justify-content: flex-start; gap: 56px; } }
 @media print { .notes-link { display: none; } }
 
 /* the Comfort Kit as pixel items in inventory slots */
