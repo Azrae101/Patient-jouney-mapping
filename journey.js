@@ -10,7 +10,9 @@ const interp = (pts, x) => {
 };
 const dayOf = (t) => clamp(Math.floor(t), 0, NC - 1);
 const nowLabel = (i) => (CURVE_NOW.find((p) => p.label && Math.min(NC - 1, Math.floor(p.x)) === i) || {}).label;
-const nextLabel = (i) => (CURVE_NEXT.find((p) => p.pin && Math.min(NC - 1, Math.floor(p.x)) === i) || {}).pin;
+const HIDE_PINS = ["I know what's next"]; // possible-future labels shown on the poster but not in the game
+const pinShown = (p) => p.pin && !HIDE_PINS.includes(p.pin);
+const nextLabel = (i) => (CURVE_NEXT.find((p) => pinShown(p) && Math.min(NC - 1, Math.floor(p.x)) === i) || {}).pin;
 const stageOf = (i) => STAGES.find((s) => i >= s.from && i <= s.to);
 
 // ---- header
@@ -24,11 +26,40 @@ $("privacy").textContent = GAME.homeNote;
 // =====================================================================================
 const ME = {};
 const meReady = Promise.all(["front", "back", "left", "right"].map((d) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = `images/me-${d}.png`; ME[d] = im; })));
-// my avatar shrunk back to sprite size (16 x 32), so it matches the room pixels
+// my avatar shrunk back to sprite size, in a 16 x 32 frame like the other people in the rooms.
+// The source pictures are screenshots at 6.25 screen pixels per game pixel, so they hold a
+// 14 x 28 sprite. Each small pixel takes the most common colour in the middle of its cell,
+// which keeps both eyes the same size (squeezing it into 16 x 32 made one eye a 2-pixel blob).
 const AV = document.createElement("canvas"); AV.width = 16; AV.height = 32;
-// The source pictures are screenshots, about 5.5 screen pixels per game pixel and not on an exact grid,
-// so a plain nearest-neighbour shrink drops or doubles eyes and outlines. Instead each small pixel
-// takes the colour that covers most of its block in the big picture.
+const SPRITE_CELL = 6.25;
+function pixelGrid(im, cell) {
+  const sw = im.naturalWidth, sh = im.naturalHeight, w = Math.round(sw / cell), h = Math.round(sh / cell);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  let src;
+  try {
+    const k = document.createElement("canvas"); k.width = sw; k.height = sh; const kg = k.getContext("2d");
+    kg.drawImage(im, 0, 0); src = kg.getImageData(0, 0, sw, sh).data;
+  } catch (e) { g.drawImage(im, 0, 0, w, h); return c; } // file:// blocks pixel reading: fall back
+  const out = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell; // sample the middle of the cell, away from its edges
+    const count = new Map(); let clear = 0, n = 0;
+    for (let yy = Math.floor(cy - 1.5); yy <= Math.floor(cy + 1.5); yy++) for (let xx = Math.floor(cx - 1.5); xx <= Math.floor(cx + 1.5); xx++) {
+      if (xx < 0 || yy < 0 || xx >= sw || yy >= sh) continue;
+      const i = (yy * sw + xx) * 4; n++;
+      if (src[i + 3] < 128) { clear++; continue; }
+      const key = (src[i] << 16) | (src[i + 1] << 8) | src[i + 2];
+      count.set(key, (count.get(key) || 0) + 1);
+    }
+    if (clear * 2 > n) continue;
+    let best = 0, bn = -1; for (const [key, v] of count) if (v > bn) { bn = v; best = key; }
+    const o = (y * w + x) * 4; out.data[o] = best >> 16; out.data[o + 1] = (best >> 8) & 255; out.data[o + 2] = best & 255; out.data[o + 3] = 255;
+  }
+  g.putImageData(out, 0, 0); return c;
+}
+// general shrink for pictures without a known grid (Comfort Kit items, buildings):
+// each small pixel takes the colour that covers most of its block in the big picture.
 function pixelDown(im, w, h) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
   g.imageSmoothingEnabled = false;
@@ -55,7 +86,8 @@ function pixelDown(im, w, h) {
   }
   g.putImageData(out, 0, 0); return c;
 }
-meReady.then(() => { const g = AV.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(pixelDown(ME.front, 16, 32), 0, 0); AV.ready = true; });
+const AV_TOP = 4; // the 14 x 28 sprite stands at the bottom centre of the 16 x 32 frame
+meReady.then(() => { const g = AV.getContext("2d"); g.imageSmoothingEnabled = false; const sp = pixelGrid(ME.front, SPRITE_CELL); g.drawImage(sp, (16 - sp.width) >> 1, 32 - sp.height); AV.ready = true; });
 
 // the Comfort Kit items (images/kit/, from Comfort-kit-items/), shrunk to room size
 const KITSIZE = { tv: [20, 30], headphones: [17, 13], schedule: [12, 17], "sleep-mask": [12, 5], "ice-lollies": [13, 6], "numbing-cream": [8, 11] };
@@ -132,21 +164,26 @@ const routeBetween = (a, b) => {
   return [[PL[a].x, PL[a].y], [PL[b].x, PL[b].y]];
 };
 const SEGS = [], WALKLEN = {};
+const LEAD = 0.3; // share of the previous day spent already walking to the next event
 function buildTimeline() {
 SEGS.length = 0;
 GAME.days.forEach((d, i) => {
   if (d.at) { SEGS.push({ t0: i, t1: i + 1, kind: "in", place: d.at }); return; }
-  const stops = d.walk, PRE = 0.08, POST = 0.14, STAY = 0.2;
+  // The walk starts LEAD before the day begins, at the end of the previous event, so it sits
+  // between the two events instead of only starting when the new one does.
+  const prev = SEGS[SEGS.length - 1], lead = prev ? Math.min(LEAD, i - prev.t0 - 0.05) : 0;
+  if (prev) prev.t1 = i - lead;
+  const stops = d.walk, PRE = -lead, POST = 0.14, STAY = 0.2;
   const walks = [];
   for (let k = 0; k < stops.length - 1; k++) {
     const pts = routeBetween(stops[k], stops[k + 1]), cum = [0];
     for (let q = 1; q < pts.length; q++) cum.push(cum[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
     walks.push({ kind: "walk", pts, cum, len: cum[cum.length - 1] });
   }
-  const stays = stops.length - 2, avail = 1 - PRE - POST, walkShare = avail - stays * STAY;
+  const stays = stops.length - 2, avail = 1 - PRE - POST, walkShare = Math.min(avail - stays * STAY, walks.length * (2 * lead + 0.2)); // each leg ends about halfway into the new day, then I stay
   const total = walks.reduce((s, w) => s + w.len, 0);
   let t = i + PRE;
-  SEGS.push({ t0: i, t1: t, kind: "in", place: stops[0] });
+  if (t > i) SEGS.push({ t0: i, t1: t, kind: "in", place: stops[0] });
   walks.forEach((w, k) => {
     if (k > 0) { SEGS.push({ t0: t, t1: t + STAY, kind: "in", place: stops[k] }); t += STAY; }
     const dur = (walkShare * w.len) / total; SEGS.push({ ...w, t0: t, t1: t + dur }); t += dur;
@@ -373,9 +410,8 @@ function trailUpTo(t) {
   return lines;
 }
 
-// falling leaves in autumn, snow in winter
-const PARTS = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8, p: Math.random() * 6.28, c: Math.floor(Math.random() * 4) }));
-const LEAFC = ["#d9822b", "#c0502c", "#e0b03a", "#a8652a"];
+// snowflakes in winter
+const PARTS = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8, p: Math.random() * 6.28 }));
 
 function signBox(g, text, x, y, size) {
   g.font = `700 ${size}px "Pixelify Sans"`;
@@ -469,15 +505,15 @@ function drawMap(dt, now) {
   }
   const lab = nowLabel(di), pin = nextLabel(di);
   if (view !== "future" && lab) { const top = bubble(mctx, lab, bx, by - 4 * sc, false, sc); if (view === "both" && pin) bubble(mctx, pin, bx, top - 6 * sc, true, sc); }
-  else if (view === "future" && pin) bubble(mctx, pin, bx, by - 4 * sc, true, sc);
+  else if (view !== "actual" && pin) bubble(mctx, pin, bx, by - 4 * sc, true, sc); // a day with only a possible-future label
 
-  const winter = winterA > 0.5;
-  PARTS.forEach((p) => {
-    p.y += dt * (winter ? 0.05 : 0.035) * p.s; p.x += dt * (winter ? 0.008 : 0.02) * Math.sin(now / 900 + p.p);
+  // snow in winter only (no falling leaves)
+  if (winterA > 0.5) PARTS.forEach((p) => {
+    p.y += dt * 0.05 * p.s; p.x += dt * 0.008 * Math.sin(now / 900 + p.p);
     if (p.y > 1.02) { p.y = -0.02; p.x = Math.random(); }
-    const x = ((p.x % 1) + 1) % 1 * cw, y = p.y * ch, s = (winter ? 3 : 4) * K * p.s;
-    mctx.fillStyle = winter ? "rgba(255,255,255,.9)" : LEAFC[p.c];
-    mctx.fillRect(Math.round(x), Math.round(y), Math.ceil(s), Math.ceil(winter ? s : s * 0.7));
+    const x = ((p.x % 1) + 1) % 1 * cw, y = p.y * ch, s = 3 * K * p.s;
+    mctx.fillStyle = "rgba(255,255,255,.9)";
+    mctx.fillRect(Math.round(x), Math.round(y), Math.ceil(s), Math.ceil(s));
   });
 }
 
@@ -642,8 +678,8 @@ function bed(x, y, o) {
   box(x + 1, y + 7, 28, 35, "#f7f3ea");
   box(x + 4, y + 9, 22, 8, "#ffffff", null, "#dcd6ca");
   if (o.who === "me" && AV.ready) {
-    if (o.sit) rc.drawImage(AV, 0, 0, 16, 22, x + 7, y + 3, 16, 22);
-    else rc.drawImage(AV, 0, 0, 16, 14, x + 7, y + 6, 16, 14);
+    if (o.sit) rc.drawImage(AV, 0, AV_TOP, 16, 22, x + 7, y + 3, 16, 22);
+    else rc.drawImage(AV, 0, AV_TOP, 16, 14, x + 7, y + 6, 16, 14);
   } else if (NPC[o.who]) { rc.drawImage(NPC[o.who], 0, 0, 16, 14, x + 7, y + 6, 16, 14); }
   const qy = y + (o.sit ? 24 : 18), qh = y + 42 - qy, c1 = o.quilt[0], c2 = o.quilt[1];
   box(x + 1, qy, 28, qh, c1);
@@ -774,8 +810,12 @@ function smooth(pts) {
   s += `<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(43,63,207,.07)"/><rect width="2.5" height="8" fill="rgba(43,63,207,.28)"/></pattern>
     <clipPath id="rev"><rect id="revRect" x="0" y="0" width="0" height="${GH}"/></clipPath></defs>`;
   // stages and days
-  STAGES.forEach((st, k) => { const x0 = gx(st.from) + 2, x1 = gx(st.to + 1) - 2; const narrow = x1 - x0 < 140; // the narrow "Home again" stage gets a smaller label
-    s += `<rect x="${x0}" y="8" width="${x1 - x0}" height="30" rx="3" fill="${shades[k]}"/><text x="${x0 + (narrow ? 7 : 12)}" y="${narrow ? 28 : 29}" font-family="Pixelify Sans" font-size="${narrow ? 15 : 19}" fill="#4a3420">${st.n}&#160; ${st.name}</text>`; });
+  // stage labels share one size: the largest that fits every band (Pixelify Sans is about 0.53em per character)
+  const band = (st) => { const x0 = gx(st.from) + 2, x1 = gx(st.to + 1) - 2; return { x0, x1, pad: x1 - x0 < 140 ? 7 : 12 }; };
+  const label = (st) => `${st.n}\u00a0 ${st.name}`;
+  const fs = Math.max(12, Math.min(19, ...STAGES.map((st) => { const b = band(st); return (b.x1 - b.x0 - b.pad * 2) / (label(st).length * 0.53); })));
+  STAGES.forEach((st, k) => { const { x0, x1, pad } = band(st);
+    s += `<rect x="${x0}" y="8" width="${x1 - x0}" height="30" rx="3" fill="${shades[k]}"/><text x="${x0 + pad}" y="${(23 + fs * 0.32).toFixed(1)}" font-family="Pixelify Sans" font-size="${fs.toFixed(1)}" fill="#4a3420">${label(st)}</text>`; });
   s += `<rect x="${GL}" y="${GT}" width="${PW}" height="${MID - GT}" fill="#eef5e3" opacity=".7"/><rect x="${GL}" y="${MID}" width="${PW}" height="${GB - MID}" fill="#f8e6df" opacity=".7"/>`;
   s += `<rect id="dayband" x="0" y="${GT}" width="0" height="${GB - GT + 46}" fill="rgba(255,225,77,.35)"/>`;
   for (let i = 0; i <= NC; i++) s += `<line x1="${gx(i)}" x2="${gx(i)}" y1="${GT}" y2="${GB + 46}" stroke="#d6c8a8" stroke-dasharray="3 5"/>`;
@@ -791,9 +831,10 @@ function smooth(pts) {
   const layer = (cls) => `<g class="${cls}"><path class="gap" d="${gapD}" fill="url(#hatch)"/><path class="nx" d="${nextD}" fill="none" stroke="#2b3fcf" stroke-width="5.5" stroke-dasharray="1 11" stroke-linecap="round"/><path class="ac" d="${nowD}" fill="none" stroke="#1b1b1b" stroke-width="6" stroke-linecap="round"/></g>`;
   s += layer("ghost") + `<g clip-path="url(#rev)">${layer("live")}</g>`;
   // points and labels
-  const NUDGE = { "I know what's next": { dx: 12, dy: -54, a: "start" } }; // labels that would collide at this size
-  CURVE_NEXT.forEach((p0, k) => { if (!p0.pin) return; const p = { ...p0, ...NUDGE[p0.pin] }; const [x, y] = next[k]; s += `<g class="pt nx" data-u="${p.x}"><circle cx="${x}" cy="${y}" r="6" fill="#2b3fcf"/><text class="pin" x="${x + (p.dx || 0) * 1.1}" y="${y + (p.dy || -24) * 1.15}" text-anchor="${p.a || "middle"}" fill="#2b3fcf">${p.pin}</text></g>`; });
-  CURVE_NOW.forEach((p, k) => { if (!p.n) return; const [x, y] = now[k]; s += `<g class="pt ac" data-u="${p.x}"><circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="16">${p.n}</text><text class="lbl" x="${x + (p.dx || 0) * 1.2}" y="${y + (p.dy || 30) * 1.15 + 4}" text-anchor="${p.a || "middle"}" fill="#1b1b1b">${p.label}</text></g>`; });
+  const NUDGE = { "symptoms to look out for": { dx: -52, a: "start" } }; // labels that would collide at this size
+  CURVE_NEXT.forEach((p0, k) => { if (!pinShown(p0)) return; const p = { ...p0, ...NUDGE[p0.pin] }; const [x, y] = next[k]; s += `<g class="pt nx" data-u="${p.x}"><circle cx="${x}" cy="${y}" r="6" fill="#2b3fcf"/><text class="pin" x="${x + (p.dx || 0) * 1.1}" y="${y + (p.dy || -24) * 1.15}" text-anchor="${p.a || "middle"}" fill="#2b3fcf">${p.pin}</text></g>`; });
+  const NUDGE_NOW = { "doing something again": { dx: 0, a: "middle" } }; // centred here, so it clears "getting better"
+  CURVE_NOW.forEach((p0, k) => { if (!p0.n) return; const p = { ...p0, ...NUDGE_NOW[p0.label] }; const [x, y] = now[k]; s += `<g class="pt ac" data-u="${p.x}"><circle cx="${x}" cy="${y}" r="14" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="16">${p.n}</text><text class="lbl" x="${x + (p.dx || 0) * 1.2}" y="${y + (p.dy || 30) * 1.15 + 4}" text-anchor="${p.a || "middle"}" fill="#1b1b1b">${p.label}</text></g>`; });
   // playhead: a line, and me on the line
   s += `<g id="head"><line x1="0" x2="0" y1="${GT}" y2="${GB}" stroke="#1b1b1b" stroke-width="1.5" stroke-dasharray="3 3"/><circle id="headN" r="7" fill="#2b3fcf" stroke="#fff" stroke-width="2"/><image id="headMe" width="35" height="70" style="image-rendering:pixelated"/></g>`;
   s += `</svg>`;
@@ -830,7 +871,9 @@ function updateGraph() {
 const WALK_SPEED = 230; // map pixels a second, a brisk Stardew walk
 function dayDuration(i) {
   const c = COLS[i], len = (futureView() ? c.future.text : c.actual.text).length, read = clamp(len * 42, GAME.days[i].walk ? 9000 : 6500, 13000);
-  const w = WALKLEN[i]; return w ? Math.max(read, (w.len / WALK_SPEED / w.share) * 1000) : read;
+  const w = WALKLEN[i], nx = WALKLEN[i + 1], need = (v) => (v.len / WALK_SPEED / v.share) * 1000;
+  // the next day's walk already starts at the end of this day: allow it up to 1.5x the normal pace here
+  return Math.max(read, w ? need(w) : 0, nx ? need(nx) / 1.5 : 0);
 }
 function setT(t) { T = clamp(t, 0, NC - 0.0001); updateDay(); }
 function play() {

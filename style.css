@@ -20,7 +20,7 @@ body { background: #e4e1d9; color: var(--ink); font-family: "Archivo", system-ui
 .page {
   width: var(--page-w); height: var(--page-h); overflow: hidden;
   background: var(--paper); padding: 30px 48px 18px;
-  display: flex; flex-direction: column; gap: 12px;
+  display: flex; flex-direction: column; gap: 10px;
   transform-origin: top left; box-shadow: 0 6px 30px rgba(0,0,0,.15);
 }
 .export .stage-wrap { margin: 0; }

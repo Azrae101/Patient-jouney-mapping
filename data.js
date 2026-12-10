@@ -85,6 +85,7 @@ const COLS = [
   {
     wd: "", d: "13–14", m: "Oct", // Wednesday and Thursday
     actual: {
+      n: 3,
       text: "I stayed home for a few days after the doctor's appointment, in case I could get better on my own over time. But my health got worse, until I could no longer swallow any food or even water. So I had to be admitted to the hospital, to get an IV drip with water and receive medicine.",
       body: "I couldn't feel hungry, just tired.", // interoception: the felt sense of the body's inner state
       touched: "",
@@ -97,7 +98,7 @@ const COLS = [
   {
     wd: "Fri", d: "15", m: "Oct", chip: "admitted",
     actual: {
-      n: 3,
+      n: 4,
       text: "Admitted to OUH. A few hours in the waiting room, then a rolling bed, a blood test and an IV. The staff were nice, but I felt sick.",
       touched: "Blood test, IV, explaining how I felt to the nurse.",
     },
@@ -110,7 +111,7 @@ const COLS = [
   {
     wd: "Sat", d: "16", m: "Oct",
     actual: {
-      n: 4,
+      n: 5,
       text: "I could not do anything and could not sleep. A very quiet room with only German or boring Danish TV. I was watching my own stay instead of taking part in it, and at times I felt like a burden.",
       care: "I had no say in decisions.",
       touched: "Daily blood test, IV and medicine.",
@@ -124,7 +125,7 @@ const COLS = [
   {
     wd: "Sun", d: "17", m: "Oct",
     actual: {
-      n: 5,
+      n: 6,
       text: "Slowly feeling a bit better and getting used to the IV. Family visiting. A wine gum to suck on, but not to swallow.",
       touched: "Bed, duvet, pillow, the daily blood test.",
     },
@@ -137,7 +138,7 @@ const COLS = [
   {
     wd: "Mon", d: "18", m: "Oct", chip: "home",
     actual: {
-      n: 6,
+      n: 7,
       text: "Discharged. Better already from being out of the hospital, and no more needles. Back in my own bed. I was told not to drink alcohol for six months, and that fatigue, a sore throat, and trouble swallowing or with my voice could last for months.",
       care: "No follow-up appointment was planned.",
       touched: "My own bed.",
@@ -150,7 +151,7 @@ const COLS = [
   {
     wd: "Autumn", d: "break", m: "",
     actual: {
-      n: 7,
+      n: 8,
       text: "Resting for the rest of the autumn break. Playing Stardew Valley on my laptop instead of only watching TV half asleep lifted my mood. I was doing something again. Smell and taste came back quickly, and oranges tasted amazing.",
       touched: "Stardew Valley on my laptop.",
     },
@@ -162,6 +163,7 @@ const COLS = [
   {
     wd: "Through", d: "winter", m: "",
     actual: {
+      n: 9,
       text: "Very tired throughout the winter, and sometimes it was hard to speak.",
       care: "No follow-up appointments and little contact after discharge. I had to work out my recovery on my own. The only estimate I got was “a few months”.",
       touched: "",
@@ -180,12 +182,13 @@ const CURVE_NOW = [
   { x: 0, y: 0.45 },
   { x: 0.5, y: 0.35, n: 1, label: "birthday, but ill", dx: 10, dy: 40, a: "start" },
   { x: 1.5, y: 0.1, n: 2, label: "scared, no energy", dy: 34 },
-  { x: 2.5, y: 0.0 }, // 13–14 Oct at home: energy and health dropping
-  { x: 3.4, y: 0.08, n: 3, label: "admitted", dx: -12, dy: 30, a: "end" },
-  { x: 4.25, y: -0.85, n: 4, label: "can't do anything", dx: 16, dy: 22, a: "start" },
-  { x: 5.5, y: -0.6, n: 5, label: "used to the IV", dy: 34 },
-  { x: 6.5, y: -0.1, n: 6, label: "home, no more needles", dx: 14, dy: 34, a: "start" },
-  { x: 7.5, y: 0.5, n: 7, label: "doing something again", dx: 14, dy: 40, a: "start" },
+  { x: 2.5, y: 0.0, n: 3, label: "getting sicker", dy: 34 }, // 13–14 Oct at home: energy and health dropping
+  { x: 3.4, y: 0.08, n: 4, label: "admitted", dx: -12, dy: 30, a: "end" },
+  { x: 4.25, y: -0.85, n: 5, label: "can't do anything", dx: 16, dy: 22, a: "start" },
+  { x: 5.5, y: -0.6, n: 6, label: "used to the IV", dy: 34 },
+  { x: 6.5, y: -0.1, n: 7, label: "home, no more needles", dx: 14, dy: 34, a: "start" },
+  { x: 7.5, y: 0.5, n: 8, label: "doing something again", dx: 14, dy: 40, a: "start" },
+  { x: 8.5, y: 0.3, n: 9, label: "getting better", dy: 34 }, // through the winter
   { x: 9, y: 0.2 },
 ];
 
@@ -195,13 +198,13 @@ const CURVE_NEXT = [
   { x: 0, y: 0.55 },
   { x: 0.5, y: 0.45, pin: "checked early", dx: -40, dy: -24, a: "start" },
   { x: 1.5, y: 0.45, pin: "I understand my results", dy: -26 },
-  { x: 2.5, y: 0.42 },
+  { x: 2.5, y: 0.42, pin: "symptoms to look out for", dy: -26 },
   { x: 3.4, y: 0.05, pin: "I know what's next", dx: -8, dy: -44, a: "end" },
   { x: 4.25, y: -0.12, pin: "I choose what I do", dy: -26 },
   { x: 5.5, y: -0.1, pin: "prepared for the needle", dy: -26 },
   { x: 6.5, y: 0.35, pin: "a plan to go home with", dy: -26 },
-  { x: 7.5, y: 0.8 },
-  { x: 9, y: 0.85, pin: "followed up, not alone", dx: -8, dy: -22, a: "end" },
+  { x: 7.5, y: 0.7 },
+  { x: 9, y: 0.72, pin: "followed up, not alone", dx: -8, dy: -22, a: "end" }, // a little lower, so its label fits above the line
 ];
 
 const CHART_NOTE =
@@ -316,9 +319,9 @@ const REFERENCES = [
 // "home" is a randomly chosen house, not where I actually lived (to protect personal information).
 const GAME = {
   places: {
-    home: { x: 3768, y: 1648, name: "Home*", nums: "1 6 7" },
+    home: { x: 3768, y: 1648, name: "Home*", nums: "1 3 7 8 9" },
     gp: { x: 2960, y: 1614, name: "My GP", nums: "2", badge: [2846, 1627] }, // the doctor's office door
-    ouh: { x: 2256, y: 2526, name: "OUH", nums: "3 4 5", badge: [2036, 2543] }, // the main entrance
+    ouh: { x: 2256, y: 2526, name: "OUH", nums: "4 5 6", badge: [2036, 2543] }, // the main entrance
   },
   // door to door (reversed automatically for the way back). The game finds the actual path in the world,
   // preferring paths and roads, and never through a house, a tree or water.

@@ -160,7 +160,6 @@ function roadMap() {
   // the road itself, with the hospital stretch drawn as a corridor
   g += `<rect x="0" y="${ry}" width="${TOTAL}" height="${rh}" rx="9" fill="#ebe5d8" stroke="#cfc6b3"/>`;
   g += `<rect x="${LEFT[3] + 2}" y="${ry - 3}" width="${LEFT[6] - LEFT[3] - 4}" height="${rh + 6}" rx="4" fill="#dbe3f5" stroke="#8e9bc4"/>`;
-  g += `<line x1="12" x2="${TOTAL - 12}" y1="${cy}" y2="${cy}" stroke="#fff" stroke-width="2" stroke-dasharray="10 9"/>`;
   // stops
   g += house(22) + tag(40, "HOME");
   g += clinic(cx(1) - 70) + tag(cx(1) - 52, "GP, THEN HOME");

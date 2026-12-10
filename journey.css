@@ -16,6 +16,12 @@
   font-weight: 400 700;
   font-display: block;
 }
+/* the speaker's name in the dialog box: Pixelify's C looks like an O at this size */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url(fonts/PressStart2P.ttf) format("truetype");
+  font-display: block;
+}
 :root {
   --wood: #8a5530;
   --wood-d: #5a3418;
@@ -92,7 +98,7 @@ button:focus-visible, .poster-link:focus-visible { outline: 3px solid var(--yell
   background: #cfe7f5; border: 4px solid var(--wood-d); border-radius: 3px;
 }
 .dtext { flex: 1; }
-.dtext b { font-family: var(--px); font-size: 20px; display: block; margin-bottom: 4px; color: var(--wood-d); }
+.dtext b { font-family: "Press Start 2P", var(--px); font-size: 16px; line-height: 1.3; display: block; margin-bottom: 8px; color: var(--wood-d); }
 .dtext p { margin: 0; font-size: 20px; line-height: 1.38; }
 body[data-view="future"] .dtext p { font-family: "Caveat", cursive; font-size: 27px; line-height: 1.18; color: var(--blue); }
 body[data-view="future"] .dtext b { color: var(--blue); }
