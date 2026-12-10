@@ -281,3 +281,32 @@ const REFERENCES = [
   "van Boeijen, A., Daalhuizen, J., &amp; Zijlstra, J. (Eds.). (2020). <i>Delft design guide: Perspectives, models, approaches, methods</i> (Rev. ed.). BIS Publishers.",
   "Verbeek, P.-P. (2015). Beyond interaction: A short introduction to mediation theory. <i>Interactions, 22</i>(3), 26–31. https://doi.org/10.1145/2751314",
 ];
+
+// ---- Game view (journey.html): the same days, walked through a pixel map of Odense.
+// x, y are pixels on images/odense-pixel-map.png (1440 x 784).
+// "home" is a placeholder house: move it (and the first/last route points) to where I actually lived.
+const GAME = {
+  map: "images/odense-pixel-map.png",
+  places: {
+    home: { x: 1040, y: 452, name: "Home", nums: "1 6 7" },
+    gp: { x: 750, y: 424, name: "My GP", nums: "2" },
+    ouh: { x: 575, y: 652, name: "OUH", nums: "3 4 5" },
+  },
+  // streets walked between places, as map points (reversed automatically for the way back)
+  routes: {
+    "home-gp": [[1040, 452], [1030, 462], [990, 448], [930, 442], [860, 440], [800, 436], [760, 436], [750, 424]],
+    "home-ouh": [[1040, 452], [1030, 462], [990, 448], [930, 442], [860, 440], [800, 446], [740, 470], [690, 500], [650, 530], [690, 600], [680, 680], [600, 688], [575, 652]],
+  },
+  // one entry per calendar column, same order as COLS
+  days: [
+    { at: "home", where: "At home", scene: "birthday" },
+    { walk: ["home", "gp", "home"], where: "Home, to my GP in the city centre, and back", scene: "gp" },
+    { walk: ["home", "ouh"], where: "Home to Odense University Hospital", scene: "waiting" },
+    { at: "ouh", where: "My room at OUH", scene: "ward" },
+    { at: "ouh", where: "My room at OUH", scene: "visit" },
+    { walk: ["ouh", "home"], where: "OUH, back home", scene: "ownbed" },
+    { at: "home", where: "At home, autumn break", scene: "laptop" },
+    { at: "home", where: "At home, through the winter", scene: "winter", winter: true },
+  ],
+  stardew: "Stardew Valley is a farming and life-simulation computer game that allows players to build, explore, interact and make their own choices.",
+};

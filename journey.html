@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Two paths through mono: a walk through Odense</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="journey.css" />
+</head>
+<body data-view="both">
+  <!-- A fixed 1920 x 1080 game screen, scaled to fit the window. All content comes from data.js. -->
+  <div class="stage-wrap" id="stageWrap">
+  <main class="game" id="game">
+
+    <header class="bar">
+      <div class="ttl">
+        <span class="kick" id="kicker"></span>
+        <h1 id="title"></h1>
+      </div>
+      <div class="seg" id="seg" role="group" aria-label="Which journey to show">
+        <button data-v="both" class="on">Both</button>
+        <button data-v="actual">What happened</button>
+        <button data-v="future" class="fut">What could have happened</button>
+      </div>
+      <div class="transport">
+        <button id="prev" title="Previous day (left arrow)" aria-label="Previous day">&#9664;&#9664;</button>
+        <button id="playBtn" class="playbtn" title="Play or pause (space)">&#9654; Play</button>
+        <button id="next" title="Next day (right arrow)" aria-label="Next day">&#9654;&#9654;</button>
+      </div>
+      <div class="cam" role="group" aria-label="Camera">
+        <button id="camFollow" class="on">Follow me</button>
+        <button id="camAll">Whole map</button>
+      </div>
+      <a class="poster-link" href="index.html">A3 poster &rarr;</a>
+    </header>
+
+    <section class="world frame" aria-label="Map of Odense with my route">
+      <canvas id="map"></canvas>
+      <div class="hud" id="hud"></div>
+      <div class="dialog" id="dialog">
+        <canvas id="portrait" width="96" height="96"></canvas>
+        <div class="dtext"><b id="dname"></b><p id="dline"></p></div>
+        <span class="more" aria-hidden="true">&#9660;</span>
+      </div>
+    </section>
+
+    <aside class="panel frame" id="panel" aria-live="polite">
+      <div class="pday" id="pday"></div>
+      <p class="pwhere" id="pwhere"></p>
+      <canvas id="room" width="160" height="64" aria-label="The room I was in"></canvas>
+      <div class="pother" id="pother"></div>
+      <div class="pcare" id="pcare"></div>
+      <div class="psenses" id="psenses"></div>
+      <p class="pnote" id="pnote"></p>
+    </aside>
+
+    <section class="graph frame" id="graph" aria-label="How I felt, day by day"></section>
+  </main>
+  </div>
+  <script src="data.js"></script>
+  <script src="journey.js"></script>
+</body>
+</html>
