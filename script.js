@@ -47,7 +47,7 @@ const mkRow = (cls, label) => { const r = el("div", "row " + cls); r.appendChild
 const cellsFor = (row, fn, extraCls) => COLS.forEach((c, i) => { const d = el("div", "c " + (extraCls || "")); d.dataset.col = i; d.innerHTML = fn(c, i); row.appendChild(d); });
 
 // stage ribbon
-const stageShades = ["#efe9dc", "#e3dccb", "#d8d0bb", "#efe9dc"];
+const stageShades = ["#efe9dc", "#e3dccb", "#efe9dc", "#d8d0bb", "#efe9dc"]; // home stages light, the hospital darkest
 const sr = mkRow("stagerow", "");
 STAGES.forEach((s, k) => {
   const d = el("div", "stage", `<b>${s.n}</b>${s.name}`);
@@ -159,14 +159,14 @@ function roadMap() {
   let g = `<g class="road">`;
   // the road itself, with the hospital stretch drawn as a corridor
   g += `<rect x="0" y="${ry}" width="${TOTAL}" height="${rh}" rx="9" fill="#ebe5d8" stroke="#cfc6b3"/>`;
-  g += `<rect x="${LEFT[2] + 2}" y="${ry - 3}" width="${LEFT[5] - LEFT[2] - 4}" height="${rh + 6}" rx="4" fill="#dbe3f5" stroke="#8e9bc4"/>`;
+  g += `<rect x="${LEFT[3] + 2}" y="${ry - 3}" width="${LEFT[6] - LEFT[3] - 4}" height="${rh + 6}" rx="4" fill="#dbe3f5" stroke="#8e9bc4"/>`;
   g += `<line x1="12" x2="${TOTAL - 12}" y1="${cy}" y2="${cy}" stroke="#fff" stroke-width="2" stroke-dasharray="10 9"/>`;
   // stops
   g += house(22) + tag(40, "HOME");
   g += clinic(cx(1) - 70) + tag(cx(1) - 52, "GP, THEN HOME");
-  g += `<rect x="${LEFT[2] - 34}" y="${ry - 1}" width="58" height="${rh + 2}" rx="9" fill="#faf8f4" stroke="#cfc6b3" stroke-dasharray="3 3"/>` + small(LEFT[2] - 5, "3 days");
-  g += clinic(LEFT[2] + 46, 26) + tag(LEFT[2] + 66, "ODENSE UNIVERSITY HOSPITAL") + tag(LEFT[5] - 14, "3 NIGHTS", "end");
-  g += house(LEFT[5] + 24) + tag(LEFT[5] + 42, "HOME AGAIN");
+  g += house(LEFT[2] + 22) + tag(LEFT[2] + 40, "HOME, 2 DAYS"); // 13–14 Oct
+  g += clinic(LEFT[3] + 24, 26) + tag(LEFT[3] + 44, "ODENSE UNIVERSITY HOSPITAL") + tag(LEFT[6] - 14, "3 NIGHTS", "end");
+  g += house(LEFT[6] + 24) + tag(LEFT[6] + 42, "HOME AGAIN");
   g += tag(TOTAL - 40, "RECOVERING AT HOME, THROUGH WINTER", "end") + house(TOTAL - 22);
   return g + `</g>`;
 }
@@ -195,7 +195,7 @@ cellsFor(nr, (c) => c.empty ? "" : `<div class="card nx">${c.future.kit ? `<span
 const wr = mkRow("wishrow", "What I wanted<small>and what stopped me</small>");
 WISHES.forEach((w, k) => {
   const s = STAGES[k];
-  const d = el("div", "sticky", `<p>${w.wish} <span class="but">but&hellip; ${w.but}</span></p>`);
+  const d = el("div", "sticky", `<p>${w.wish}${w.but ? ` <span class="but">but&hellip; ${w.but}</span>` : ""}</p>`);
   d.style.gridColumn = `${s.from + 2} / ${s.to + 3}`;
   d.dataset.from = s.from; // during Play it appears when I reach the stage
   wr.appendChild(d);
@@ -249,7 +249,7 @@ function openDay(i) {
   const nl = nowLabel(i), fl = nextLabel(i);
   drawer.innerHTML = `
     <div class="dr-top"><span class="dr-stage">${st.n} ${st.name}</span>
-      <span class="dr-count">day ${i + 1} of ${NC}</span>
+      <span class="dr-count">${dayNumber(c) ? `day ${dayNumber(c)}` : ""}</span>
       <button class="dr-x" aria-label="Close">&times;</button></div>
     <h2 class="dr-date">${dayName(c)}${c.chip ? ` <span class="chip">${c.chip}</span>` : ""}</h2>
     <div class="dr-feel">${nl ? `<span class="dr-now">${a.n ? `<b>${a.n}</b>` : ""}${nl}</span>` : ""}${fl ? `<span class="dr-next">${fl}</span>` : ""}
@@ -260,7 +260,7 @@ function openDay(i) {
     <section class="dr-nx"><h3>What could have happened${f.kit ? ` <span class="kitmark">Comfort Kit</span>` : ""}</h3><p class="hand">${f.text}</p></section>
     <section class="dr-senses"><h3>Senses</h3><ul>${SENSES.map((sn) => { const s2 = sn.states[i], prop = f.tags.includes(sn.name);
       return `<li><span class="si ${s2}${prop ? " prop" : ""}">${icon(sn.name)}</span><span><b>${sn.name}</b> ${SENSE_WORDS[s2]}${prop ? ` <em>&middot; the future changes this</em>` : ""}</span></li>`; }).join("")}</ul></section>
-    <section class="dr-wish"><h3>What I wanted, in this stage</h3><p>${w.wish} <span class="but">but&hellip; ${w.but}</span></p></section>
+    <section class="dr-wish"><h3>What I wanted, in this stage</h3><p>${w.wish}${w.but ? ` <span class="but">but&hellip; ${w.but}</span>` : ""}</p></section>
     <div class="dr-nav"><button class="dr-prev" ${i === 0 ? "disabled" : ""}>&larr; previous day</button><button class="dr-next-btn" ${i === NC - 1 ? "disabled" : ""}>next day &rarr;</button></div>`;
   drawer.hidden = false;
   requestAnimationFrame(() => drawer.classList.add("open"));

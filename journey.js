@@ -513,19 +513,20 @@ function updateDay(force) {
   shownKey = key;
   const c = COLS[i], d = GAME.days[i], st = stageOf(i), fut = futureView();
   // HUD plaque
-  $("hud").innerHTML = `<span class="wd">${c.wd}</span><span class="n">${c.d}</span>${c.m ? `<span class="m">${c.m}</span>` : ""}<span class="season">${ICON_SEASON(i)} &middot; day ${i + 1} of ${NC}</span>`;
+  $("hud").innerHTML = `<span class="wd">${c.wd}</span><span class="n">${c.d}</span>${c.m ? `<span class="m">${c.m}</span>` : ""}<span class="season">${ICON_SEASON(i)}${dayNumber(c) ? ` &middot; day ${dayNumber(c)}` : ""}</span>`;
   // dialog: my voice for the journey being shown
   const who = CONFIG.showName ? CONFIG.name.split(" ")[0] : "Me";
-  $("dname").textContent = fut ? `${who}, in a possible future` : `${who}${c.actual.n ? ` · point ${c.actual.n}` : ""}`;
+  $("dname").textContent = fut ? `${who}, in a possible future` : who;
   fullText = fut ? c.future.text : c.actual.text; typed = 0;
   // panel
   $("pday").innerHTML = `<span class="wd">${c.wd}</span><span class="n">${c.d}</span>${c.m ? `<span class="m">${c.m}</span>` : ""}<span class="stage">${st.n} &middot; ${st.name}</span>`;
   $("pwhere").textContent = d.where;
-  $("pother").className = "pother " + (fut ? "ac" : "nx");
-  $("pother").innerHTML = fut
-    ? `<b>What happened</b><p>${c.actual.text}</p>`
-    : `<b>What could have happened${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}</b><p>${c.future.text}</p>`;
-  $("pcare").innerHTML = c.actual.care ? `<b>Care could improve</b>${c.actual.care}` : "";
+  // the panel follows the view: the possible future only where it is being shown ("Both" or "Could have"),
+  // and what care could improve only where what happened is shown ("Both" or "What happened")
+  $("pother").className = "pother nx";
+  $("pother").innerHTML = view !== "actual"
+    ? `<b>What could have happened${c.future.kit ? `<span class="kitmark">Comfort Kit</span>` : ""}</b><p>${c.future.text}</p>` : "";
+  $("pcare").innerHTML = view !== "future" && c.actual.care ? `<b>Care could improve</b>${c.actual.care}` : "";
   $("psenses").innerHTML = SENSES.map((s) => { const v = s.states[i], prop = c.future.tags.includes(s.name); return `<span class="sense ${v}${prop ? " prop" : ""}" title="${s.name}: ${v}${prop ? ", change proposed" : ""}"><i></i>${s.name}</span>`; }).join("");
   $("pnote").textContent = d.scene === "laptop" ? GAME.stardew : "";
   const kb = $("kitbar"); kb.classList.toggle("off", !(d.kit && view !== "actual"));
@@ -731,13 +732,13 @@ function drawRoom(scene, fut, i) {
       if (fut && scene === "ward") R(0, 0, RW, RH, "rgba(255,190,110,.10)");
       break;
     }
-    case "ownbed": case "laptop": case "winter": {
+    case "ownbed": case "laptop": case "winter": case "sickbed": {
       room("home"); windowOut(100, 4, 26, 15, { winter }); if (!winter) sunlight(106, 18);
       calendar(66, 5, fut && scene !== "laptop"); shelf(150, 6); plant(132, 26); rug(64, 42, 60, 22);
       bed(12, 4, { who: "me", sit: scene === "laptop", quilt: winter ? ["#c0503a", "#a8402e"] : ["#e9c94a", "#7fb4e8"] });
       stand(50, 24); lamp(55, 17, winter);
       if (scene === "laptop") { laptop(20, 30); orange(52, 22); }
-      if (scene === "winter" && !fut) zz(34, 4);
+      if ((scene === "winter" && !fut) || scene === "sickbed") zz(34, 4);
       if (fut) {
         if (scene === "ownbed") plan(53, 20);
         if (scene === "laptop") { orange(57, 22); box(80, 48, 10, 5, "#ffffff"); orange(81, 45); orange(85, 45); cup(64, 50); }
@@ -768,12 +769,13 @@ function smooth(pts) {
   const now = CURVE_NOW.map((p) => [gx(p.x), gy(p.y)]), next = CURVE_NEXT.map((p) => [gx(p.x), gy(p.y)]);
   const nowD = smooth(now), nextD = smooth(next);
   const gapD = nextD + ` L${now[now.length - 1][0]},${now[now.length - 1][1]} ` + smooth([...now].reverse()).replace(/^M[^ C]+/, "") + " Z";
-  const shades = ["#efe3c6", "#e6d6b2", "#dccaa0", "#efe3c6"];
+  const shades = ["#efe3c6", "#e6d6b2", "#efe3c6", "#dccaa0", "#efe3c6"]; // home stages light, the hospital darkest
   let s = `<svg viewBox="0 0 ${GW} ${GH}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">`;
   s += `<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="rgba(43,63,207,.07)"/><rect width="2.5" height="8" fill="rgba(43,63,207,.28)"/></pattern>
     <clipPath id="rev"><rect id="revRect" x="0" y="0" width="0" height="${GH}"/></clipPath></defs>`;
   // stages and days
-  STAGES.forEach((st, k) => { const x0 = gx(st.from) + 2, x1 = gx(st.to + 1) - 2; s += `<rect x="${x0}" y="8" width="${x1 - x0}" height="30" rx="3" fill="${shades[k]}"/><text x="${x0 + 12}" y="29" font-family="Pixelify Sans" font-size="19" fill="#4a3420">${st.n}&#160; ${st.name}</text>`; });
+  STAGES.forEach((st, k) => { const x0 = gx(st.from) + 2, x1 = gx(st.to + 1) - 2; const narrow = x1 - x0 < 140; // the narrow "Home again" stage gets a smaller label
+    s += `<rect x="${x0}" y="8" width="${x1 - x0}" height="30" rx="3" fill="${shades[k]}"/><text x="${x0 + (narrow ? 7 : 12)}" y="${narrow ? 28 : 29}" font-family="Pixelify Sans" font-size="${narrow ? 15 : 19}" fill="#4a3420">${st.n}&#160; ${st.name}</text>`; });
   s += `<rect x="${GL}" y="${GT}" width="${PW}" height="${MID - GT}" fill="#eef5e3" opacity=".7"/><rect x="${GL}" y="${MID}" width="${PW}" height="${GB - MID}" fill="#f8e6df" opacity=".7"/>`;
   s += `<rect id="dayband" x="0" y="${GT}" width="0" height="${GB - GT + 46}" fill="rgba(255,225,77,.35)"/>`;
   for (let i = 0; i <= NC; i++) s += `<line x1="${gx(i)}" x2="${gx(i)}" y1="${GT}" y2="${GB + 46}" stroke="#d6c8a8" stroke-dasharray="3 5"/>`;

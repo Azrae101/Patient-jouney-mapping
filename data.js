@@ -42,13 +42,14 @@ const CONTRAST = {
 };
 
 // Column widths (relative). Index = column. Only days with notes are shown.
-const COLW = [1.05, 1.6, 1.05, 1.25, 1.05, 1.4, 1.3, 1.3];
+const COLW = [1.05, 1.6, 0.8, 1.05, 1.25, 1.05, 1.4, 1.3, 1.3];
 
 const STAGES = [
   { n: 1, name: "Sore throat", from: 0, to: 0 },
   { n: 2, name: "Doctor's appointment", from: 1, to: 1 },
-  { n: 3, name: "Hospitalised at OUH", from: 2, to: 4 },
-  { n: 4, name: "Recovery at home", from: 5, to: 7 },
+  { n: 3, name: "Home again", from: 2, to: 2 },
+  { n: 4, name: "Hospitalised at OUH", from: 3, to: 5 },
+  { n: 5, name: "Recovery at home", from: 6, to: 8 },
 ];
 
 // One entry per calendar column.
@@ -79,6 +80,17 @@ const COLS = [
     future: {
       text: "One person explains my results with a simple chart, so I understand what is happening and what comes next. A smooth, lightly flavoured tongue depressor instead of the wooden stick.",
       tags: ["sight", "taste", "touch"],
+    },
+  },
+  {
+    wd: "", d: "13–14", m: "Oct", // Wednesday and Thursday
+    actual: {
+      text: "I stayed home for a few days after the doctor's appointment, in case I could get better on my own over time. But my health got worse, until I could no longer swallow any food or even water. So I had to be admitted to the hospital, to get an IV drip with water and receive medicine.",
+      touched: "",
+    },
+    future: {
+      text: "[To write: what could have happened on 13–14 October]", // TODO Clara
+      tags: [],
     },
   },
   {
@@ -160,19 +172,20 @@ const COLS = [
   },
 ];
 
-// x is in column units: 0 = left edge of the first column, 8 = right edge of the last.
+// x is in column units: 0 = left edge of the first column, 9 = right edge of the last.
 // y: +1 = very good, 0 = neutral, -1 = very bad. Shapes follow the drawn graph in my notes.
 // label offsets (dx, dy, a) place the labels.
 const CURVE_NOW = [
   { x: 0, y: 0.45 },
   { x: 0.5, y: 0.35, n: 1, label: "birthday, but ill", dx: 10, dy: 40, a: "start" },
   { x: 1.5, y: 0.1, n: 2, label: "scared, no energy", dy: 34 },
-  { x: 2.4, y: 0.08, n: 3, label: "admitted", dx: -12, dy: 30, a: "end" },
-  { x: 3.25, y: -0.85, n: 4, label: "can't do anything", dx: 16, dy: 22, a: "start" },
-  { x: 4.5, y: -0.6, n: 5, label: "used to the IV", dy: 34 },
-  { x: 5.5, y: -0.1, n: 6, label: "home, no more needles", dx: 14, dy: 34, a: "start" },
-  { x: 6.5, y: 0.5, n: 7, label: "doing something again", dx: 14, dy: 40, a: "start" },
-  { x: 8, y: 0.2 },
+  { x: 2.5, y: 0.0 }, // 13–14 Oct at home: energy and health dropping
+  { x: 3.4, y: 0.08, n: 3, label: "admitted", dx: -12, dy: 30, a: "end" },
+  { x: 4.25, y: -0.85, n: 4, label: "can't do anything", dx: 16, dy: 22, a: "start" },
+  { x: 5.5, y: -0.6, n: 5, label: "used to the IV", dy: 34 },
+  { x: 6.5, y: -0.1, n: 6, label: "home, no more needles", dx: 14, dy: 34, a: "start" },
+  { x: 7.5, y: 0.5, n: 7, label: "doing something again", dx: 14, dy: 40, a: "start" },
+  { x: 9, y: 0.2 },
 ];
 
 // Possible future: above the solid line before and during the appointment,
@@ -181,12 +194,13 @@ const CURVE_NEXT = [
   { x: 0, y: 0.55 },
   { x: 0.5, y: 0.45, pin: "checked early", dx: -40, dy: -24, a: "start" },
   { x: 1.5, y: 0.45, pin: "I understand my results", dy: -26 },
-  { x: 2.4, y: 0.05, pin: "I know what's next", dx: -8, dy: -44, a: "end" },
-  { x: 3.25, y: -0.12, pin: "I choose what I do", dy: -26 },
-  { x: 4.5, y: -0.1, pin: "prepared for the needle", dy: -26 },
-  { x: 5.5, y: 0.35, pin: "a plan to go home with", dy: -26 },
-  { x: 6.5, y: 0.8 },
-  { x: 8, y: 0.85, pin: "followed up, not alone", dx: -8, dy: -22, a: "end" },
+  { x: 2.5, y: 0.42 },
+  { x: 3.4, y: 0.05, pin: "I know what's next", dx: -8, dy: -44, a: "end" },
+  { x: 4.25, y: -0.12, pin: "I choose what I do", dy: -26 },
+  { x: 5.5, y: -0.1, pin: "prepared for the needle", dy: -26 },
+  { x: 6.5, y: 0.35, pin: "a plan to go home with", dy: -26 },
+  { x: 7.5, y: 0.8 },
+  { x: 9, y: 0.85, pin: "followed up, not alone", dx: -8, dy: -22, a: "end" },
 ];
 
 const CHART_NOTE =
@@ -195,19 +209,21 @@ const CHART_NOTE =
 // How each sense felt, per column. Categories from my notes, not measurements.
 // reduced = lost or weaker, uncomfortable = painful or scary, fine, returning
 // Hearing was not really affected; I only had less energy to process sounds around me.
+// 13–14 Oct (third value) is copied from 12 Oct: TODO Clara, check
 const SENSES = [
-  { name: "sight", states: ["uncomfortable", "uncomfortable", "fine", "fine", "fine", "fine", "fine", "fine"] },
-  { name: "hearing", states: ["fine", "fine", "fine", "fine", "fine", "fine", "fine", "fine"] },
-  { name: "smell", states: ["reduced", "reduced", "reduced", "reduced", "reduced", "returning", "returning", "fine"] },
-  { name: "taste", states: ["reduced", "reduced", "reduced", "reduced", "reduced", "returning", "returning", "fine"] },
-  { name: "touch", states: ["uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "fine", "fine", "fine"] },
+  { name: "sight", states: ["uncomfortable", "uncomfortable", "uncomfortable", "fine", "fine", "fine", "fine", "fine", "fine"] },
+  { name: "hearing", states: ["fine", "fine", "fine", "fine", "fine", "fine", "fine", "fine", "fine"] },
+  { name: "smell", states: ["reduced", "reduced", "reduced", "reduced", "reduced", "reduced", "returning", "returning", "fine"] },
+  { name: "taste", states: ["reduced", "reduced", "reduced", "reduced", "reduced", "reduced", "returning", "returning", "fine"] },
+  { name: "touch", states: ["uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "uncomfortable", "fine", "fine", "fine"] },
 ];
 
 const WISHES = [
   { stage: "1 Sore throat", wish: "I wanted to eat, sleep, have energy and do my schoolwork.", but: "the illness itself was the problem. It limited my senses and made me fatigued." },
   { stage: "2 Doctor's appointment", wish: "I wanted to speak properly, go to school, eat, sleep and get clear answers from the doctor.", but: "the staff seemed overly surprised by my infection levels, which scared me." },
-  { stage: "3 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something. I felt I had lost all my autonomy: I could not do anything, and I could not sleep.", but: "mostly the reason for this was the fatigue caused by the disease. However, I would also have wanted more control over decisions. The room was very quiet, and the only thing to do was watch German or boring Danish TV. It was especially problematic that I couldn't really sleep, but I couldn't wake up the parent sleeping over (my mom or dad)." },
-  { stage: "4 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "there was no follow-up afterwards, and the only estimate was “a few months of fatigue”. Moreover, the doctor recommended that I should not drink alcohol for the next 6 months. No other advice for recovery was given. In reality, I felt fatigued and had less energy for a few months over the winter, and on some days I had a sore throat, which made it slightly more difficult to speak clearly or made my voice sound different. It would have been nice to have some more guidance, and to know when to contact the doctor." },
+  { stage: "3 Home again", wish: "[To write: what I wanted while I was at home on 13–14 October]", but: "" }, // TODO Clara
+  { stage: "4 Hospitalised at OUH", wish: "I wanted some agency, to be able to do something. I felt I had lost all my autonomy: I could not do anything, and I could not sleep.", but: "mostly the reason for this was the fatigue caused by the disease. However, I would also have wanted more control over decisions. The room was very quiet, and the only thing to do was watch German or boring Danish TV. It was especially problematic that I couldn't really sleep, but I couldn't wake up the parent sleeping over (my mom or dad)." },
+  { stage: "5 Recovery at home", wish: "I wanted to know how long it would take to fully recover.", but: "there was no follow-up afterwards, and the only estimate was “a few months of fatigue”. Moreover, the doctor recommended that I should not drink alcohol for the next 6 months. No other advice for recovery was given. In reality, I felt fatigued and had less energy for a few months over the winter, and on some days I had a sore throat, which made it slightly more difficult to speak clearly or made my voice sound different. It would have been nice to have some more guidance, and to know when to contact the doctor." },
 ];
 
 // Comfort Kit analysis, approved 9 Dec 2026.
@@ -314,6 +330,7 @@ const GAME = {
   days: [
     { at: "home", where: "At home", scene: "birthday" },
     { walk: ["home", "gp", "home"], where: "Home, to my GP in the city centre, and back", scene: "gp" },
+    { at: "home", where: "At home, 13–14 October", scene: "sickbed" },
     // kit: the Comfort Kit items (picture names in images/kit/) in use that day, in the possible future
     { walk: ["home", "ouh"], where: "Home to Odense University Hospital", scene: "waiting", kit: ["tv", "headphones", "schedule", "sleep-mask", "ice-lollies", "numbing-cream"] }, // the day I get it
     { at: "ouh", where: "My room at OUH", scene: "ward", kit: ["headphones", "tv", "sleep-mask"] },
@@ -329,13 +346,15 @@ const GAME = {
     { x: 0, health: 0.62, energy: 0.6 },
     { x: 0.5, health: 0.55, energy: 0.5 },
     { x: 1.5, health: 0.4, energy: 0.28 },
-    { x: 2.4, health: 0.3, energy: 0.22 },
-    { x: 3.25, health: 0.14, energy: 0.1 },
-    { x: 4.5, health: 0.28, energy: 0.18 },
-    { x: 5.5, health: 0.68, energy: 0.26 },
-    { x: 6.5, health: 0.8, energy: 0.36 },
-    { x: 7.4, health: 0.9, energy: 0.34 },
-    { x: 8, health: 1, energy: 1 },
+    { x: 2.4, health: 0.3, energy: 0.2 }, // 13–14 Oct at home: getting worse, until I could not swallow food or water
+    { x: 2.85, health: 0.2, energy: 0.14 },
+    { x: 3.4, health: 0.3, energy: 0.22 },
+    { x: 4.25, health: 0.14, energy: 0.1 },
+    { x: 5.5, health: 0.28, energy: 0.18 },
+    { x: 6.5, health: 0.68, energy: 0.26 },
+    { x: 7.5, health: 0.8, energy: 0.36 },
+    { x: 8.4, health: 0.9, energy: 0.34 },
+    { x: 9, health: 1, energy: 1 },
   ],
   // The possible future: the illness is the same, so the bars still drop in hospital, but less.
   // Numbing cream, cool food and a sleep mask mean less discomfort and better rest; something
@@ -344,14 +363,24 @@ const GAME = {
     { x: 0, health: 0.64, energy: 0.62 },
     { x: 0.5, health: 0.6, energy: 0.57 },
     { x: 1.5, health: 0.48, energy: 0.42 },
-    { x: 2.4, health: 0.42, energy: 0.4 },
-    { x: 3.25, health: 0.3, energy: 0.36 },
-    { x: 4.5, health: 0.42, energy: 0.44 },
-    { x: 5.5, health: 0.74, energy: 0.5 },
-    { x: 6.5, health: 0.86, energy: 0.62 },
-    { x: 7.4, health: 0.94, energy: 0.7 },
-    { x: 8, health: 1, energy: 1 },
+    { x: 2.5, health: 0.44, energy: 0.41 },
+    { x: 3.4, health: 0.42, energy: 0.4 },
+    { x: 4.25, health: 0.3, energy: 0.36 },
+    { x: 5.5, health: 0.42, energy: 0.44 },
+    { x: 6.5, health: 0.74, energy: 0.5 },
+    { x: 7.5, health: 0.86, energy: 0.62 },
+    { x: 8.4, health: 0.94, energy: 0.7 },
+    { x: 9, health: 1, energy: 1 },
   ],
   homeNote: "* The home on the map is not where I lived: its location is made up to protect personal information.",
   stardew: "Stardew Valley is a farming and life-simulation computer game that allows players to build, explore, interact and make their own choices.",
 };
+
+// day of my illness for a calendar column: 11 October (my birthday, the first sick day) is day 1.
+// Columns without a date (the autumn break, the winter) have no day number.
+const FIRST_DAY = new Date(2021, 9, 11);
+function dayNumber(c) {
+  if (!/^\d+(–\d+)?$/.test(c.d)) return null;
+  const m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(c.m);
+  return c.d.split("–").map((d) => Math.round((new Date(2021, m, +d) - FIRST_DAY) / 86400000) + 1).join("–");
+}
