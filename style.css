@@ -367,3 +367,6 @@ body:not(.export) .sway:hover { animation: sway 3.6s ease-in-out infinite; box-s
 @media (prefers-reduced-motion: reduce) {
   body:not(.export) .sway:hover { animation: none; transform: rotate(-1deg); }
 }
+
+/* link to the game view (journey.html) */
+.play.walk { text-decoration: none; background: #ffe14d; border-color: var(--ink); }

@@ -21,6 +21,20 @@ The calendar compares two lines. The solid line shows how I felt. The dotted lin
 | `patient-journey.png` / `.pdf` | Final exports |
 | `backup/` | Original files from before the redesign |
 
+## Game view: walk through Odense
+
+`journey.html` shows the same journey as a small game. My Stardew Valley character walks across a pixel map of Odense, from home to my GP in the city centre, to OUH and back home. Meanwhile, both feeling lines draw themselves in a large graph underneath. A room scene shows where I was each day, as it was or as it could have been. It uses the same `data.js`, so text changes appear in both views.
+
+- Play, pause and step through the days; click or drag on the graph to move through time. Keys: space, arrows, 1–3 for the views.
+- "Follow me" keeps the camera on me; "Whole map" shows all of Odense. Drag to pan, scroll to zoom.
+- Places, routes and the room scene for each day are in the `GAME` section at the end of `data.js` (pixel positions on `images/odense-pixel-map.png`).
+- The health and energy bars (`images/HealthBar.png`, top right of the map) fill and change colour (green, yellow, red) with the levels in `GAME.bars` (what happened) and `GAME.barsFuture` (the possible future) in `data.js`. In the possible future they still drop in hospital, but less, and energy returns sooner. In the "Both" view a dashed blue mark shows the possible-future level.
+- The room scenes are drawn in code (`drawRoom` in `journey.js`), with my avatar shrunk to its sprite size. The walk animation is built from my four character pictures.
+- The character pictures are `images/me-front.png`, `me-back.png`, `me-left.png` and `me-right.png`.
+- The pixel font is Pixelify Sans (SIL Open Font License, see `fonts/PixelifySans-OFL.txt`).
+
+The map image must be served over http (GitHub Pages, or `python -m http.server`) for the autumn and winter colours. When opened straight from the file, a simple tint is used instead.
+
 ## View it locally
 
 Open `index.html` in a browser. Nothing has to be installed or built. On screen, the poster scales to fit the window.

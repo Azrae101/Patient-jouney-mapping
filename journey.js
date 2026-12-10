@@ -16,55 +16,73 @@ const stageOf = (i) => STAGES.find((s) => i >= s.from && i <= s.to);
 // ---- header
 $("kicker").textContent = CONFIG.showName ? `a patient journey through Odense, by ${CONFIG.name}` : "a patient journey through Odense";
 $("title").innerHTML = META.title.replace("mono", "<mark>mono</mark>");
+$("privacy").textContent = GAME.homeNote;
 
 // =====================================================================================
-// Sprites. On the map I am my own Stardew Valley character (images/me-*.png).
-// In the small room scenes I am a 12 x 20 pixel version with the same colours, drawn from text.
+// Sprites. I am my own Stardew Valley character (images/me-*.png), on the map and in the rooms.
+// Other people in the rooms are 16 x 32 pixel figures in the same style, drawn from text.
 // =====================================================================================
-const PAL = { o: "#3a2418", h: "#d9b04a", H: "#a07a26", s: "#fde3cf", e: "#2a8a9a", c: "#f2a093", y: "#f2efe6", Y: "#cfc9bb", j: "#3456a8", J: "#25407e", w: "#7a3b2a" };
-const PEOPLE = {
-  me: {},
-  nurse: { h: "#5a3a24", H: "#3e2616", y: "#f4f7f9", Y: "#c9d5dd", j: "#7fb8b0", w: "#f4f7f9" },
-  doctor: { h: "#a6a6a6", H: "#767676", y: "#ffffff", Y: "#cfd8de", j: "#3d4a5c" },
-  mum: { h: "#8a5a3a", H: "#5e3c24", y: "#6c9a5a", Y: "#4f7a42", j: "#3d4a5c" },
-  dad: { h: "#c9a36a", H: "#9a7a48", y: "#c9553a", Y: "#9a3a28", j: "#3d4a5c" },
-  patient: { h: "#3b2a20", H: "#24180f", y: "#8aa4c8", Y: "#6a84a8", j: "#5a5a5a" },
-};
-const BODY = {
-  down: ["...oooooo...", "..ohhhhhho..", ".ohhhhhhhho.", ".ohHhhhhHho.", ".ohssssssho.", ".ohsessesho.", ".ohcsssscho.", "ohhossssohho", "ohoyyyyyyoho", "ohyyyyyyyyho", "oyYyyyyyyYyo", "oyYyyyyyyYyo", "osoyyyyyyoso", ".ooYYYYYYoo."],
-  up: ["...oooooo...", "..ohhhhhho..", ".ohhhhhhhho.", ".ohhhhhhhho.", ".ohhHhhHhho.", ".ohhhhhhhho.", ".ohhhHHhhho.", "ohhhhhhhhhho", "ohhhhhhhhhho", "oyhhhhhhhhyo", "oyYhhhhhhYyo", "oyYyhhhhyYyo", "osoyyyyyyoso", ".ooYYYYYYoo."],
-  side: ["...ooooo....", "..ohhhhhoo..", ".ohhhhhhhho.", ".ohhhhhhsso.", ".ohhhhhsseso", ".ohhhhhsssso", ".ohhhhhcsso.", ".ohhhhhooo..", ".ohhhoyyyo..", ".ohhyyyyyo..", "..ohyYyyyo..", "..oyyYyyyo..", "..oyysyyyo..", "..ooYYYYoo.."],
-};
-const LEGS = {
-  front: [
-    ["..ojjjjjjo..", "..ojjoojjo..", "..ojjoojjo..", "..ojjoojjo..", "..owwoowwo..", "...oo..oo..."],
-    ["..ojjjjjjo..", "..ojjoojjo..", "..ojjoojjo..", "..ojjoowwo..", "..owwo.oo...", "...oo......."],
-    ["..ojjjjjjo..", "..ojjoojjo..", "..ojjoojjo..", "..owwoojjo..", "...oo.owwo..", ".......oo..."],
-  ],
-  side: [
-    ["...ojjjjo...", "...ojjjjo...", "...ojjjjo...", "...ojjjjo...", "...owwwwwo..", "....ooooo..."],
-    ["...ojjjjo...", "..ojjoojjo..", ".ojjo..ojjo.", ".ojjo..ojjo.", ".owwo..owwwo", "..oo....ooo."],
-  ],
-};
-function paint(ctx, rows, pal, ox = 0, oy = 0) {
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") { ctx.fillStyle = pal[ch] || PAL[ch]; ctx.fillRect(ox + x, oy + y, 1, 1); } }));
-}
-function makeSprite(dir, leg, who = "me") {
-  const c = document.createElement("canvas"); c.width = 12; c.height = 20;
-  const pal = { ...PAL, ...PEOPLE[who] }, g = c.getContext("2d");
-  paint(g, BODY[dir], pal);
-  paint(g, dir === "side" ? LEGS.side[leg] : LEGS.front[leg], pal, 0, 14);
-  return c;
-}
-// walk cycles: stand, step, stand, other step
-const SPR = {
-  down: [0, 1, 0, 2].map((l) => makeSprite("down", l)),
-  up: [0, 1, 0, 2].map((l) => makeSprite("up", l)),
-  side: [0, 1, 0, 1].map((l) => makeSprite("side", l)),
-};
 const ME = {};
 const meReady = Promise.all(["front", "back", "left", "right"].map((d) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = `images/me-${d}.png`; ME[d] = im; })));
-const STILL = Object.fromEntries(Object.keys(PEOPLE).map((k) => [k, makeSprite("down", 0, k)]));
+// my avatar shrunk back to sprite size (16 x 32), so it matches the room pixels
+const AV = document.createElement("canvas"); AV.width = 16; AV.height = 32;
+meReady.then(() => { const g = AV.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(ME.front, 0, 0, 16, 32); AV.ready = true; });
+
+const OL = "#3b2416"; // the dark brown outline used on everything
+const PERSON = [
+  "................", ".....oooooo.....", "....ohhhhhho....", "...ohhhhhhhho...", "..ohhhhhhhhhho..", "..ohhHhhhhHhho..",
+  "..ohssssssssho..", "..osssssssssso..", "..ossessssesso..", "..ossessssesso..", "..ocssssssssco..", "...osssmmssso...",
+  "....osssssso....", ".....oossoo.....", "..oTTTTTTTTTTo..", "..oTTTTTTTTTto..", ".oTToTTTTTTotto.", ".oTToTTTTTTotto.",
+  ".oTToTTTTTTotto.", ".oTToTTTTTTotto.", ".osoTTTTTTTToso.", ".oooBBBBBBBBooo.", "...oBBBBBBBBo...", "...oBBBBBBBbo...",
+  "...oBBBooBBbo...", "...oBBBooBBbo...", "...oBBBooBBbo...", "...oBBBooBBbo...", "...oBBBooBBbo...", "...oFFFooFFFo...",
+  "...oFFFooFFFo...", "....ooo..ooo....",
+];
+const WHO = {
+  nurse: { h: "#5a3a24", s: "#f1c9a5", T: "#f4f7f9", B: "#8cc4d4", F: "#f4f7f9" },
+  doctor: { h: "#9a9a9a", s: "#f1c9a5", T: "#ffffff", B: "#4a5a70", F: "#3a2a20", coat: true },
+  mum: { h: "#8a5a3a", s: "#f6d6bc", T: "#6c9a5a", B: "#3d4a6c", F: "#5a3a24", long: true },
+  dad: { h: "#6b4a2a", s: "#f1c9a5", T: "#b84a3a", B: "#3d4a6c", F: "#3a2a20" },
+  patient: { h: "#2a2a2a", s: "#e8b894", T: "#8aa4c8", B: "#5a5a5a", F: "#3a2a20" },
+};
+const shade = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+function makePerson(p) {
+  const c = document.createElement("canvas"); c.width = 16; c.height = 32;
+  const g = c.getContext("2d"), rows = PERSON.map((r) => [...r]);
+  if (p.long) for (let y = 6; y < 14; y++) { rows[y][2] = "h"; rows[y][13] = "h"; rows[y][1] = "o"; rows[y][14] = "o"; }
+  if (p.coat) for (let y = 21; y < 24; y++) rows[y] = [..."..oTTTTTTTTTTo.."];
+  const pal = { o: OL, h: p.h, H: shade(p.h, 0.75), s: p.s, e: "#2a1d14", c: "#f2a093", m: "#b05a4a", T: p.T, t: shade(p.T, 0.82), B: p.B, b: shade(p.B, 0.78), F: p.F };
+  rows.forEach((r, y) => r.forEach((ch, x) => { if (ch !== ".") { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
+const NPC = Object.fromEntries(Object.entries(WHO).map(([k, p]) => [k, makePerson(p)]));
+
+// walk cycle in the style of the game: stand, left step, stand, right step.
+// On a step one boot lifts a pixel and the body bobs up; seen from the side, the legs spread.
+const LEG_ROW = 27; // first row of the boots in the 16 x 32 sprite
+const WALK = {};
+meReady.then(() => ["front", "back", "left", "right"].forEach((d) => {
+  const im = ME[d], w = Math.max(16, Math.round((im.naturalWidth * 32) / im.naturalHeight));
+  const base = document.createElement("canvas"); base.width = w; base.height = 32;
+  const bg = base.getContext("2d"); bg.imageSmoothingEnabled = false; bg.drawImage(im, 0, 0, w, 32);
+  const frame = (step) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = 32; const g = c.getContext("2d");
+    const bob = step ? 1 : 0, half = Math.floor(w / 2), legH = 32 - LEG_ROW;
+    g.drawImage(base, 0, 0, w, LEG_ROW, 0, -bob, w, LEG_ROW); // body
+    if (!step) g.drawImage(base, 0, LEG_ROW, w, legH, 0, LEG_ROW, w, legH);
+    else if (d === "left" || d === "right") { // legs spread: front leg forward, back leg back
+      const fwd = d === "right" ? 1 : -1;
+      g.drawImage(base, 0, LEG_ROW, half, legH, -fwd * step, LEG_ROW - bob, half, legH);
+      g.drawImage(base, half, LEG_ROW, w - half, legH, half + fwd * step, LEG_ROW - bob, w - half, legH);
+    } else { // one boot lifted
+      const lift = (k) => (step === 1 ? k === 0 : k === 1) ? 2 : 0;
+      g.drawImage(base, 0, LEG_ROW, half, legH - lift(0), 0, LEG_ROW - bob, half, legH - lift(0));
+      g.drawImage(base, half, LEG_ROW, w - half, legH - lift(1), half, LEG_ROW - bob, w - half, legH - lift(1));
+    }
+    return c;
+  };
+  const s1 = frame(1), s0 = frame(0), s2 = d === "left" || d === "right" ? s1 : frame(2);
+  WALK[d] = [s0, s1, s0, s2];
+}));
 
 // =====================================================================================
 // Timeline: t runs from 0 to NC in calendar-column units, the same units as the curves.
@@ -243,8 +261,8 @@ function drawMap(dt, now) {
   trail.forEach(path); mctx.setLineDash([]);
 
   // home sign (GP and OUH already have signs on the map) and day numbers at each place
-  signBox(mctx, PL.home.name.toUpperCase(), PL.home.x, PL.home.y - 50, 17);
-  badges(mctx, PL.home.nums, PL.home.x + 52, PL.home.y - 50, 9);
+  signBox(mctx, PL.home.name.toUpperCase(), PL.home.x, PL.home.y + 22, 15); // below the house, so my marker and bubbles fit above it
+  badges(mctx, PL.home.nums, PL.home.x + 46, PL.home.y + 22, 9);
   badges(mctx, PL.gp.nums, 912, 345, 10);
   badges(mctx, PL.ouh.nums, 846, 497, 10);
 
@@ -252,11 +270,11 @@ function drawMap(dt, now) {
   let headY;
   if (st.walking) {
     const dir = Math.abs(st.dx) > Math.abs(st.dy) ? (st.dx < 0 ? "left" : "right") : st.dy > 0 ? "front" : "back";
-    const im = ME[dir], h = 34, w = (im.naturalWidth / im.naturalHeight) * h;
-    const ph = (st.dist / 7) * Math.PI, bob = Math.abs(Math.sin(ph)) * 1.6, tilt = Math.sin(ph) * 0.06;
+    const frames = WALK[dir] || [ME[dir]], im = frames[Math.floor(st.dist / 6) % frames.length];
+    const h = 34, w = (im.width / im.height) * h;
     mctx.fillStyle = "rgba(0,0,0,.25)"; mctx.beginPath(); mctx.ellipse(st.x, st.y, 7, 2.4, 0, 0, 7); mctx.fill();
-    mctx.imageSmoothingEnabled = cam.z * K < 6; // the avatar is finer than the map: smooth it when drawn small
-    mctx.save(); mctx.translate(st.x, st.y - bob); mctx.rotate(tilt); mctx.drawImage(im, -w / 2, -h, w, h); mctx.restore();
+    mctx.imageSmoothingEnabled = false;
+    mctx.drawImage(im, st.x - w / 2, st.y - h, w, h);
     headY = st.y - h;
   } else headY = st.y - 36;
 
@@ -341,136 +359,211 @@ function updateDialog(dt) {
 }
 
 // =====================================================================================
-// Room scenes, 160 x 64 pixels: where I was that day, as it was or as it could have been
+// Health and energy bars: my HealthBar.png with the fill redrawn to the level of the moment
 // =====================================================================================
+const barImg = new Image(); barImg.src = "images/HealthBar.png";
+const bctx = $("bars").getContext("2d");
+// inner area of each tube in the image (3 x 3 px blocks)
+const TUBES = { health: { x: 9, top: 90, bottom: 210 }, energy: { x: 51, top: 39, bottom: 210 } };
+const barShown = { health: 1, energy: 1 };
+const level = (key, t, fut) => interp((fut ? GAME.barsFuture : GAME.bars).map((b) => ({ x: b.x, y: b[key] })), t);
+const barColour = (v) => (v >= 0.6 ? ["#93ff00", "#61cd00"] : v >= 0.32 ? ["#ffd400", "#d99a00"] : ["#ff4a1c", "#c42a00"]);
+function drawBars(dt) {
+  if (!barImg.complete || !barImg.naturalWidth) return;
+  bctx.clearRect(0, 0, 78, 215); bctx.drawImage(barImg, 0, 0);
+  Object.entries(TUBES).forEach(([key, tb]) => {
+    barShown[key] += (level(key, T, futureView()) - barShown[key]) * Math.min(1, dt * 4); // ease towards the level
+    const v = clamp(barShown[key], 0, 1), h = tb.bottom - tb.top, fillTop = tb.bottom - Math.round((v * h) / 3) * 3;
+    // empty part, in the cream of the original
+    bctx.fillStyle = "#ffd789"; bctx.fillRect(tb.x, tb.top, 18, h);
+    bctx.fillStyle = "#e4ae6e"; bctx.fillRect(tb.x + 15, tb.top, 3, h); bctx.fillRect(tb.x, tb.top, 18, 3);
+    if (fillTop < tb.bottom) {
+      const [c, edge] = barColour(v);
+      bctx.fillStyle = c; bctx.fillRect(tb.x, fillTop, 18, tb.bottom - fillTop);
+      bctx.fillStyle = edge; bctx.fillRect(tb.x, fillTop, 18, 3);
+    }
+    if (view === "both") { // where the bar could have been
+      const fy = tb.bottom - Math.round((clamp(level(key, T, true), 0, 1) * h) / 3) * 3;
+      bctx.fillStyle = "#2b3fcf"; for (let x = tb.x; x < tb.x + 18; x += 6) bctx.fillRect(x, fy - 1, 3, 3);
+    }
+  });
+  $("bars").title = `Health ${Math.round(barShown.health * 100)}%, energy ${Math.round(barShown.energy * 100)}%${view === "both" ? " (blue mark: in the possible future)" : ""}`;
+}
+
+// =====================================================================================
+// Room scenes: where I was that day, as it was or as it could have been.
+// A top-down room in a farming-game style, 178 x 71 pixels shown at 3x.
+// =====================================================================================
+const RW = 178, RH = 71, WALL = 24;
 const rc = $("room").getContext("2d");
 const R = (x, y, w, h, c) => { rc.fillStyle = c; rc.fillRect(x, y, w, h); };
-const THEME = {
-  home: { wall: "#f1dcb4", stripe: "#e9cf9f", trim: "#9a6538", floor: "#b77d4b", seam: "#9a6538" },
-  gp: { wall: "#d7ece0", stripe: "#cfe5d8", trim: "#8fb3a0", floor: "#c8cfc6", seam: "#aeb7ad" },
-  hosp: { wall: "#dfe8ee", stripe: "#d6e1e8", trim: "#9fb0bc", floor: "#bfcac6", seam: "#a9b5b1" },
+// a block with a dark outline, a light top edge and a darker bottom edge
+function box(x, y, w, h, c, hi, sh) { R(x - 1, y - 1, w + 2, h + 2, OL); R(x, y, w, h, c); if (hi) R(x, y, w, 1, hi); if (sh) R(x, y + h - 1, w, 1, sh); }
+const shadow = (x, y, w, h) => R(x, y, w, h, "rgba(50,25,10,.25)");
+const ROOMS = {
+  home: { wall: "#e9c78c", pat: "#d8ad6a", trim: "#8a5530", trimHi: "#b77d4b", floor: "#c4843f", line: "#9f6430", hi: "#d89a52" },
+  gp: { wall: "#cfe6d4", pat: "#b6d6be", trim: "#5f8c6e", trimHi: "#86b495", floor: "#d9c39a", line: "#b8a073", hi: "#e8d6b0" },
+  hosp: { wall: "#dde8ec", pat: "#c6d6dd", trim: "#7f97a3", trimHi: "#a9bec8", floor: "#ccd4d0", line: "#adb8b3", hi: "#dbe2de", tiles: true },
 };
-function base(th) {
-  const t = THEME[th];
-  R(0, 0, 160, 42, t.wall); for (let x = 4; x < 160; x += 8) R(x, 0, 3, 40, t.stripe);
-  R(0, 39, 160, 3, t.trim); R(0, 42, 160, 22, t.floor);
-  for (let y = 46; y < 64; y += 5) R(0, y, 160, 1, t.seam);
-  for (let x = 0; x < 160; x += 23) R(x + ((x / 23) % 2) * 11, 42, 1, 22, t.seam);
-}
-function windowOut(x, y, w, h, winter) {
-  R(x - 2, y - 2, w + 4, h + 4, "#6b4a2a"); R(x, y, w, h, winter ? "#dbe6f0" : "#9fd0ee");
-  R(x, y + h - 5, w, 5, winter ? "#f4f8fb" : "#7fa34a");
-  if (winter) { for (let k = 0; k < 14; k++) R(x + ((k * 7) % w), y + ((k * 5) % (h - 5)), 1, 1, "#fff"); R(x + 4, y + h - 11, 2, 6, "#5a3a24"); R(x + 1, y + h - 14, 8, 4, "#f4f8fb"); }
-  else { R(x + 4, y + h - 10, 2, 6, "#6b4a2a"); R(x + 1, y + h - 16, 9, 7, "#d9822b"); R(x + 3, y + h - 18, 6, 3, "#e0b03a"); R(x + w - 6, y + 4, 2, 2, "#c0502c"); }
-  R(x + w / 2 - 1, y, 2, h, "#fff"); R(x, y + h / 2 - 1, w, 2, "#fff");
-}
-const sprite = (who, x, y, rows = 20) => rc.drawImage(STILL[who], 0, 0, 12, rows, x, y, 12, rows);
-function mouth(x, y, happy) { if (happy) { R(x, y, 2, 1, "#9c4a40"); R(x - 1, y - 1, 1, 1, "#9c4a40"); R(x + 2, y - 1, 1, 1, "#9c4a40"); } else R(x, y, 2, 1, "#9c4a40"); }
-function sitting(who, x, y, happy) { // y = top of head; seat at y + 14
-  sprite(who, x, y, 14); R(x + 2, y + 14, 3, 5, "#4d6fa8"); R(x + 7, y + 14, 3, 5, "#4d6fa8"); R(x + 2, y + 19, 3, 1, "#fff"); R(x + 7, y + 19, 3, 1, "#fff");
-  if (who === "me") mouth(x + 5, y + 7, happy);
-}
-function chair(x, y, c = "#3d6fa8") { R(x, y - 12, 14, 12, c); R(x + 1, y - 11, 12, 1, "#ffffff33"); R(x - 1, y, 16, 3, c); R(x, y + 3, 2, 7, "#555"); R(x + 12, y + 3, 2, 7, "#555"); }
-function bed(x, y, o) { // x, y = top-left of the mattress, 46 wide
-  const frame = o.hosp ? "#9aa3ab" : "#9a6538";
-  R(x - 4, y - 12, 4, 22, frame); R(x + 46, y - 4, 4, 14, frame);
-  R(x, y, 46, 6, "#f4f4f4"); R(x, y + 6, 46, 3, frame); R(x + 1, y + 9, 2, 5, frame); R(x + 43, y + 9, 2, 5, frame);
-  if (o.hosp) { R(x, y + 13, 4, 2, "#333"); R(x + 42, y + 13, 4, 2, "#333"); }
-  R(x + 1, y - 4, 12, 5, "#ffffff"); R(x + 1, y, 12, 1, "#d5dde3");
-  if (o.sit) { // sitting up against the pillow
-    sprite("me", x + 3, y - 15, 14); mouth(x + 8, y - 8, o.happy);
+function room(theme) {
+  const t = ROOMS[theme];
+  R(0, 0, RW, WALL, t.wall);
+  for (let y = 3, r = 0; y < WALL - 6; y += 6, r++) for (let x = 3 + (r % 2) * 4; x < RW; x += 8) { R(x, y, 1, 1, t.pat); R(x - 1, y + 1, 3, 1, t.pat); R(x, y + 2, 1, 1, t.pat); }
+  R(0, WALL - 5, RW, 5, t.trim); R(0, WALL - 5, RW, 1, t.trimHi); R(0, WALL, RW, 1, OL);
+  R(0, WALL + 1, RW, RH - WALL - 1, t.floor);
+  if (t.tiles) {
+    for (let y = WALL + 1, r = 0; y < RH; y += 9, r++) for (let x = 0, k = 0; x < RW; x += 9, k++) { if ((r + k) % 2) R(x, y, 9, 9, t.hi); R(x, y, 9, 1, t.line); R(x, y, 1, 9, t.line); }
   } else {
-    R(x + 2, y - 9, 9, 7, "#d9b04a"); R(x + 1, y - 4, 3, 5, "#d9b04a"); R(x + 2, y - 9, 9, 1, "#a07a26");
-    R(x + 5, y - 7, 6, 5, "#fde3cf"); R(x + 9, y - 6, 1, 1, o.tired ? "#c99f45" : "#2a1d14"); mouth(x + 8, y - 3, o.happy);
-    if (o.headphones) { R(x + 4, y - 10, 7, 1, "#333"); R(x + 4, y - 7, 2, 3, "#2b3fcf"); }
+    for (let y = WALL + 1, r = 0; y < RH; y += 5, r++) { R(0, y, RW, 1, t.hi); R(0, y + 4, RW, 1, t.line); for (let x = (r % 3) * 13 + 5; x < RW; x += 37) R(x, y, 1, 5, t.line); }
   }
-  R(x + 13, y - 3, 33, 8, o.duvet || "#e9f0f6"); R(x + 13, y - 3, 33, 1, "#ffffff88"); R(x + 25, y - 3, 1, 8, "#00000014");
-  if (o.hosp) { R(x + 14, y - 6, 22, 1, "#7c858d"); R(x + 14, y - 6, 1, 5, "#7c858d"); R(x + 35, y - 6, 1, 5, "#7c858d"); }
+  R(0, WALL + 1, RW, 2, "rgba(50,25,10,.16)");
+}
+function windowOut(x, y, w, h, o = {}) {
+  const sky = o.night ? "#26305a" : o.winter ? "#d3e2ef" : "#8fd0f2";
+  box(x, y, w, h, "#6b4426"); R(x + 1, y + 1, w - 2, h - 2, sky);
+  if (o.night) [[3, 3], [w - 6, 4], [w / 2 + 2, 2]].forEach(([a, b]) => R(x + a, y + b, 1, 1, "#fff"));
+  else if (o.winter) { R(x + 1, y + h - 5, w - 2, 4, "#f6f9fc"); for (let k = 0; k < 9; k++) R(x + 2 + ((k * 7) % (w - 4)), y + 2 + ((k * 5) % (h - 7)), 1, 1, "#fff"); R(x + 4, y + h - 10, 2, 5, "#5a3a24"); R(x + 2, y + h - 12, 6, 3, "#f6f9fc"); }
+  else { R(x + 1, y + h - 5, w - 2, 4, "#76a84a"); R(x + 3, y + h - 12, 8, 7, "#e08a2e"); R(x + 4, y + h - 13, 6, 2, "#f0b04a"); R(x + 6, y + h - 5, 2, 2, "#6b4426"); R(x + w - 5, y + 3, 2, 2, "#c0502c"); }
+  R(x + Math.floor(w / 2), y + 1, 1, h - 2, "#6b4426"); R(x + 1, y + Math.floor(h / 2), w - 2, 1, "#6b4426");
+  R(x + 2, y + 2, 3, 1, "rgba(255,255,255,.7)");
+  box(x - 5, y - 2, 4, h + 6, "#c0503a", "#dc7860"); box(x + w + 1, y - 2, 4, h + 6, "#c0503a", "#dc7860");
+  R(x - 6, y - 4, w + 12, 2, OL);
+}
+function sunlight(x, w) { for (let k = 0; k < 22; k++) R(x + k, WALL + 2 + k, w, 1, "rgba(255,236,170,.20)"); }
+function shelf(x, y) {
+  shadow(x + 1, y + 30, 22, 2); box(x, y, 22, 30, "#8a5530", "#b77d4b", "#6b4426");
+  const BK = ["#c0503a", "#4f78b8", "#e0b03a", "#5f9e5a", "#9a5ab8", "#e08a2e"];
+  for (let r = 0; r < 3; r++) { R(x + 2, y + 2 + r * 9, 18, 7, "#5a3418"); for (let b = 0, bx = x + 2; bx < x + 19; b++) { const w = 2 + ((b + r) % 2), h = 5 + ((b * 3 + r) % 3); R(bx, y + 9 + r * 9 - h, w, h, BK[(b + r * 2) % 6]); bx += w + 1; } }
+}
+function plant(x, y) {
+  shadow(x, y + 13, 10, 2); box(x + 1, y + 8, 8, 6, "#c0643a", "#d8804e", "#9a4a2a");
+  [[0, 3, 5, 5], [5, 2, 5, 5], [2, 0, 6, 5]].forEach(([a, b, w, h]) => { R(x + a - 1, y + b - 1, w + 2, h + 2, OL); });
+  [[0, 3, 5, 5], [5, 2, 5, 5], [2, 0, 6, 5]].forEach(([a, b, w, h]) => { R(x + a, y + b, w, h, "#4f8a3a"); R(x + a + 1, y + b, w - 2, 1, "#7fbf5a"); });
+}
+function rug(x, y, w, h) {
+  for (let k = 0; k < h; k++) { const e = Math.round(Math.max(0, 4 - Math.min(k, h - 1 - k)) * 1.5); R(x + e - 1, y + k, w - 2 * e + 2, 1, OL); }
+  for (let k = 1; k < h - 1; k++) { const e = Math.round(Math.max(0, 4 - Math.min(k, h - 1 - k)) * 1.5); R(x + e, y + k, w - 2 * e, 1, k < 3 || k > h - 4 ? "#a8402e" : "#d9a04a"); }
+  for (let k = 5; k < h - 5; k += 4) R(x + 12, y + k, w - 24, 1, "#c0703a");
+}
+function calendar(x, y, circled) {
+  box(x, y, 16, 14, "#f4ecd8"); R(x, y, 16, 3, "#c0503a");
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) R(x + 2 + k * 4, y + 5 + r * 3, 2, 1, "#9a8a70");
+  if (circled) { R(x + 9, y + 7, 5, 1, "#2b3fcf"); R(x + 9, y + 11, 5, 1, "#2b3fcf"); R(x + 9, y + 7, 1, 5, "#2b3fcf"); R(x + 13, y + 7, 1, 5, "#2b3fcf"); }
+}
+function stand(x, y) { shadow(x + 1, y + 15, 14, 2); box(x, y, 14, 5, "#b77d4b", "#d69a55"); box(x, y + 6, 14, 8, "#8a5530", null, "#6b4426"); R(x + 6, y + 9, 2, 1, "#e0b03a"); }
+function lamp(x, y, on) { if (on) { rc.fillStyle = "rgba(255,220,130,.28)"; rc.beginPath(); rc.arc(x + 3, y + 2, 13, 0, 7); rc.fill(); } box(x, y, 7, 4, on ? "#ffe08a" : "#f2d27b", "#fff3c0"); R(x + 3, y + 4, 1, 3, "#6b4426"); }
+// beds: x, y = top-left of the headboard, which stands against the wall
+function bed(x, y, o) {
+  const hosp = o.hosp, wood = hosp ? "#b8c2ca" : "#9a5e30", woodHi = hosp ? "#dfe6ec" : "#c07a40";
+  shadow(x + 2, y + 46, 30, 3);
+  box(x, y, 30, 7, wood, woodHi, hosp ? "#8e99a3" : "#6b4426");
+  box(x + 1, y + 7, 28, 35, "#f7f3ea");
+  box(x + 4, y + 9, 22, 8, "#ffffff", null, "#dcd6ca");
+  if (o.who === "me" && AV.ready) {
+    if (o.sit) rc.drawImage(AV, 0, 0, 16, 22, x + 7, y + 3, 16, 22);
+    else rc.drawImage(AV, 0, 0, 16, 14, x + 7, y + 6, 16, 14);
+    if (o.headphones) { R(x + 6, y + 7, 18, 1, OL); R(x + 5, y + 12, 3, 4, "#2b3fcf"); R(x + 22, y + 12, 3, 4, "#2b3fcf"); }
+  } else if (NPC[o.who]) { rc.drawImage(NPC[o.who], 0, 0, 16, 14, x + 7, y + 6, 16, 14); }
+  const qy = y + (o.sit ? 24 : 18), qh = y + 42 - qy, c1 = o.quilt[0], c2 = o.quilt[1];
+  box(x + 1, qy, 28, qh, c1);
+  for (let yy = 2; yy < qh; yy += 6) for (let xx = 0; xx < 28; xx += 7) if (((xx / 7) + (yy - 2) / 6) % 2) R(x + 1 + xx, qy + yy, 7, Math.min(6, qh - yy), c2);
+  R(x + 1, qy, 28, 2, "#fffaf0"); R(x + 1, qy + 2, 28, 1, "#e6dccb");
+  box(x, y + 42, 30, 4, wood, woodHi);
+  if (hosp) { box(x - 3, y + 16, 2, 20, "#9aa6b0"); box(x + 31, y + 16, 2, 20, "#9aa6b0"); R(x + 1, y + 47, 3, 2, OL); R(x + 26, y + 47, 3, 2, OL); }
 }
 function iv(x, y, toX, toY) {
-  R(x, y, 1, 34, "#8a8f96"); R(x - 4, y, 9, 1, "#8a8f96"); R(x - 3, y + 30, 7, 2, "#8a8f96");
-  R(x - 3, y + 1, 6, 9, "#cfe8f5"); R(x - 3, y + 1, 6, 1, "#9fb8c8"); R(x - 2, y + 5, 4, 4, "#e6f4fb");
-  const n = 16; for (let k = 0; k <= n; k++) R(Math.round(x + (toX - x) * k / n), Math.round(y + 10 + (toY - y - 10) * k / n + Math.sin((k / n) * 3.14) * 4), 1, 1, "#9fb8c8");
+  R(x, y + 2, 1, 42, OL); R(x - 4, y + 44, 9, 2, OL); R(x - 3, y + 2, 7, 1, OL);
+  box(x - 3, y + 4, 7, 10, "#d8eef8", "#f4fbff", "#a8c8d8"); R(x - 1, y + 8, 3, 4, "#bfe0f0");
+  for (let k = 0; k <= 20; k++) R(Math.round(x + (toX - x) * k / 20), Math.round(y + 14 + (toY - y - 14) * k / 20 + Math.sin((k / 20) * 3.14) * 5), 1, 1, "#8fb8cc");
 }
 function tv(x, y, choices) {
-  R(x, y, 30, 19, "#222"); R(x + 2, y + 2, 26, 15, choices ? "#1d2a3a" : "#56657a");
-  if (choices) { const C = ["#e0b03a", "#7fd06a", "#e2725b", "#6aa8e8", "#c98ae0", "#f2d27b"]; C.forEach((c, k) => R(x + 3 + (k % 3) * 8, y + 3 + Math.floor(k / 3) * 7, 7, 6, c)); }
-  else { R(x + 12, y + 5, 6, 5, "#e3c2a2"); R(x + 10, y + 10, 10, 7, "#3a3a5a"); R(x + 3, y + 3, 5, 1, "#111"); R(x + 3, y + 4, 5, 1, "#d22"); R(x + 3, y + 5, 5, 1, "#fc0"); }
-  R(x + 14, y + 19, 2, 3, "#555");
+  box(x, y, 30, 18, "#2a2a2a"); R(x + 2, y + 2, 26, 14, choices ? "#1d2a3a" : "#5a6878");
+  if (choices) ["#e0b03a", "#7fd06a", "#e2725b", "#6aa8e8", "#c98ae0", "#f2d27b"].forEach((c, k) => R(x + 3 + (k % 3) * 8, y + 3 + Math.floor(k / 3) * 6, 7, 5, c));
+  else { R(x + 12, y + 4, 6, 5, "#e3c2a2"); R(x + 10, y + 9, 10, 7, "#3a3a5a"); R(x + 3, y + 3, 5, 1, "#111"); R(x + 3, y + 4, 5, 1, "#d22"); R(x + 3, y + 5, 5, 1, "#fc0"); }
 }
-function screen(x, y, kind) { // schedule screen or results chart
-  R(x, y, 26, 19, "#2a2a2a"); R(x + 1, y + 1, 24, 17, "#f4f7fb"); R(x + 1, y + 1, 24, 3, "#2b3fcf");
-  if (kind === "chart") { [[4, 9, "#7fc06a"], [9, 6, "#e0b03a"], [14, 11, "#e2725b"], [19, 4, "#7fc06a"]].forEach(([dx, h, c]) => R(x + dx, y + 17 - h, 3, h, c)); }
-  else[["#e2725b", 14], ["#e0b03a", 10], ["#7fc06a", 16]].forEach(([c, w], k) => { R(x + 3, y + 6 + k * 4, 2, 2, c); R(x + 7, y + 6 + k * 4, w, 2, "#b8c2cc"); });
+function screen(x, y, kind) {
+  box(x, y, 26, 18, "#2a2a2a"); R(x + 1, y + 1, 24, 16, "#f4f7fb"); R(x + 1, y + 1, 24, 3, "#2b3fcf");
+  if (kind === "chart") [[4, 9, "#7fc06a"], [9, 6, "#e0b03a"], [14, 11, "#e2725b"], [19, 4, "#7fc06a"]].forEach(([dx, h, c]) => R(x + dx, y + 16 - h, 3, h, c));
+  else [["#e2725b", 14], ["#e0b03a", 10], ["#7fc06a", 16]].forEach(([c, w], k) => { R(x + 3, y + 6 + k * 4, 2, 2, c); R(x + 7, y + 6 + k * 4, w, 2, "#b8c2cc"); });
 }
-function nightstand(x, y) { R(x, y, 14, 12, "#9a6538"); R(x - 1, y, 16, 2, "#b77d4b"); R(x + 5, y + 5, 4, 1, "#6b4a2a"); }
-const orange = (x, y) => { R(x, y, 4, 4, "#f08a24"); R(x + 1, y, 2, 1, "#f6a64a"); R(x + 2, y - 1, 1, 1, "#4a8a3a"); };
-const lolly = (x, y) => { R(x, y, 3, 5, "#f27aa0"); R(x, y, 3, 1, "#f6a0bc"); R(x + 1, y + 5, 1, 3, "#d8b07a"); };
-const cream = (x, y) => { R(x, y, 7, 3, "#f4f4f4"); R(x, y + 2, 7, 1, "#cfd6dc"); R(x + 7, y, 2, 3, "#2b3fcf"); };
-const mask = (x, y) => { R(x, y, 8, 3, "#5a6fd0"); R(x - 2, y + 1, 2, 1, "#333"); R(x + 8, y + 1, 2, 1, "#333"); };
-const tablet = (x, y) => { R(x, y, 10, 7, "#2a2a2a"); R(x + 1, y + 1, 8, 5, "#7fd06a"); R(x + 2, y + 3, 5, 1, "#8a5a3a"); R(x + 7, y + 1, 2, 2, "#c9553a"); };
-const kitbox = (x, y) => { R(x - 1, y - 1, 16, 11, "#1b1b1b"); R(x, y, 14, 9, "#ffe14d"); R(x + 6, y, 2, 9, "#c9553a"); R(x, y + 3, 14, 2, "#c9553a"); };
-const zz = (x, y) => [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => { R(x + a, y + b, 1, 1, "#6b7c99"); R(x + 4 + a, y - 4 + b, 1, 1, "#6b7c99"); });
-function calendar(x, y, circled) {
-  R(x, y, 16, 15, "#fff"); R(x, y, 16, 4, "#c9553a");
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) R(x + 2 + k * 4, y + 6 + r * 3, 2, 1, "#9aa3ab");
-  if (circled) { R(x + 9, y + 8, 5, 1, "#2b3fcf"); R(x + 9, y + 11, 5, 1, "#2b3fcf"); R(x + 9, y + 8, 1, 4, "#2b3fcf"); R(x + 13, y + 8, 1, 4, "#2b3fcf"); }
-}
-function plan(x, y) { R(x, y, 10, 13, "#fff"); for (let k = 0; k < 4; k++) { R(x + 2, y + 2 + k * 3, 1, 1, "#4a9a3a"); R(x + 4, y + 2 + k * 3, 5, 1, "#9aa3ab"); } }
-function phoneChart(x, y) { R(x, y, 9, 13, "#222"); R(x + 1, y + 1, 7, 11, "#f4f7fb"); [[1, 9], [2, 8], [3, 8], [4, 6], [5, 5], [6, 3]].forEach(([a, b]) => R(x + 1 + a, y + b, 1, 1, "#2b3fcf")); }
-function bunting(y) { const C = ["#e2725b", "#ffe14d", "#6aa8e8", "#7fc06a"]; for (let x = 40; x < 150; x += 8) { const c = C[(x / 8) % 4]; R(x, y, 5, 1, c); R(x + 1, y + 1, 3, 1, c); R(x + 2, y + 2, 1, 1, c); } R(40, y - 1, 112, 1, "#9a6538"); }
+const orange = (x, y) => { box(x, y, 4, 4, "#f08a24", "#f6b05a"); R(x + 2, y - 2, 1, 1, "#4a8a3a"); };
+const lolly = (x, y) => { box(x, y, 4, 5, "#f27aa0", "#f6a8c0"); R(x + 1, y + 6, 1, 3, "#d8b07a"); };
+const cream = (x, y) => { box(x, y, 7, 3, "#f4f4f4", null, "#cfd6dc"); R(x + 7, y, 2, 3, "#2b3fcf"); };
+const sleepMask = (x, y) => { box(x, y, 8, 3, "#5a6fd0", "#7f90e0"); };
+const tablet = (x, y) => { box(x, y, 11, 8, "#2a2a2a"); R(x + 1, y + 1, 9, 6, "#7fd06a"); R(x + 2, y + 3, 5, 1, "#8a5a3a"); R(x + 2, y + 5, 5, 1, "#8a5a3a"); R(x + 7, y + 1, 2, 2, "#c9553a"); };
+const laptop = (x, y) => { box(x, y, 14, 9, "#3a3a3a"); R(x + 1, y + 1, 12, 7, "#78b84a"); R(x + 2, y + 3, 7, 1, "#8a5a3a"); R(x + 2, y + 5, 7, 1, "#8a5a3a"); R(x + 10, y + 2, 2, 2, "#c9553a"); box(x - 1, y + 10, 16, 2, "#9a9a9a"); };
+const kitbox = (x, y) => { box(x, y, 14, 9, "#ffe14d", "#fff08a"); R(x + 6, y, 2, 9, "#c9553a"); R(x, y + 3, 14, 2, "#c9553a"); };
+const plan = (x, y) => { box(x, y, 9, 11, "#ffffff"); for (let k = 0; k < 3; k++) { R(x + 1, y + 2 + k * 3, 1, 1, "#4a9a3a"); R(x + 3, y + 2 + k * 3, 5, 1, "#9aa3ab"); } };
+const phoneChart = (x, y) => { box(x, y, 7, 11, "#222"); R(x + 1, y + 1, 5, 9, "#f4f7fb"); [[0, 7], [1, 6], [2, 6], [3, 4], [4, 2]].forEach(([a, b]) => R(x + 1 + a, y + 1 + b, 1, 1, "#2b3fcf")); };
+const cup = (x, y) => { box(x, y, 5, 5, "#ffffff", null, "#d8d2c8"); R(x + 5, y + 1, 1, 2, OL); R(x + 1, y - 3, 1, 2, "rgba(255,255,255,.8)"); R(x + 3, y - 4, 1, 2, "rgba(255,255,255,.8)"); };
+const zz = (x, y) => [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => { R(x + a, y + b, 1, 1, "#4a5a8a"); R(x + 5 + a, y - 5 + b, 1, 1, "#4a5a8a"); });
+const person = (who, x, feet) => { shadow(x + 2, feet - 1, 12, 2); if (who === "me") { if (AV.ready) rc.drawImage(AV, x, feet - 32); } else rc.drawImage(NPC[who], x, feet - 32); };
+function chairBlue(x, y) { box(x, y, 12, 5, "#4f78b8", "#6a90cc"); box(x, y + 6, 12, 6, "#6a90cc", "#8cb0e0"); R(x + 1, y + 13, 1, 4, OL); R(x + 10, y + 13, 1, 4, OL); }
+function bunting(y) { const C = ["#e2725b", "#ffe14d", "#6aa8e8", "#7fc06a"]; R(46, y - 1, 120, 1, OL); for (let x = 48, k = 0; x < 164; x += 8, k++) { R(x - 1, y, 7, 1, OL); R(x, y, 5, 1, C[k % 4]); R(x + 1, y + 1, 3, 1, C[k % 4]); R(x + 2, y + 2, 1, 1, C[k % 4]); } }
+function door(x) { box(x, 3, 16, WALL - 4, "#9a5e30", "#c07a40"); R(x + 2, 5, 5, 6, "#8a5530"); R(x + 9, 5, 5, 6, "#8a5530"); R(x + 12, 13, 2, 2, "#e0b03a"); }
+function cabinet(x, y) { box(x, y, 22, 14, "#f6f8fa", "#ffffff", "#cfd6dc"); R(x + 11, y + 1, 1, 12, "#cfd6dc"); R(x + 4, y + 5, 4, 2, "#c9553a"); R(x + 5, y + 4, 2, 4, "#c9553a"); }
+function clock(x, y) { box(x, y, 9, 9, "#fffaf0"); R(x + 4, y + 2, 1, 3, OL); R(x + 4, y + 4, 3, 1, OL); }
 
 function drawRoom(scene, fut, i) {
-  rc.clearRect(0, 0, 160, 64);
-  const happy = interp(fut ? CURVE_NEXT : CURVE_NOW, i + 0.5) > 0, winter = !!GAME.days[i].winter;
+  rc.clearRect(0, 0, RW, RH);
+  const winter = !!GAME.days[i].winter;
   switch (scene) {
     case "birthday":
-      base("home"); windowOut(8, 7, 24, 22, false); bunting(5);
-      sitting("me", 92, 22, happy); R(56, 40, 70, 4, "#a0683c"); R(58, 44, 3, 14, "#8a5530"); R(121, 44, 3, 14, "#8a5530");
-      R(66, 34, 14, 6, "#fff"); R(66, 34, 14, 1, "#f2a0b8"); [69, 73, 77].forEach((x) => { R(x, 31, 1, 3, "#7fb4e8"); R(x, 30, 1, 1, "#ffb000"); });
-      R(94, 38, 10, 2, "#fff");
-      if (fut) { R(108, 34, 5, 6, "#cfe8f5"); R(109, 36, 3, 4, "#f6a0bc"); R(111, 31, 1, 4, "#e2725b"); R(84, 37, 7, 3, "#fff"); R(85, 36, 5, 1, "#f6e0a0"); R(140, 34, 6, 9, "#222"); R(141, 35, 4, 6, "#6aa8e8"); R(142, 37, 2, 2, "#fff"); }
+      room("home"); windowOut(16, 4, 26, 15); sunlight(22, 18); bunting(3); plant(164, 22);
+      person("me", 82, 50); // behind the table, so it looks like I am sitting
+      shadow(50, 57, 84, 3); box(48, 36, 84, 14, "#f4ecdc", "#ffffff"); for (let x = 52; x < 130; x += 8) R(x, 37, 4, 12, "#f0dcc4");
+      box(48, 50, 84, 4, "#9a5e30", "#c07a40"); R(50, 55, 3, 6, OL); R(127, 55, 3, 6, OL);
+      box(60, 33, 14, 9, "#ffffff", "#ffd0dc", "#e8c8d0"); R(60, 35, 14, 2, "#f2a0b8"); [63, 67, 71].forEach((x) => { R(x, 30, 1, 3, "#7fb4e8"); R(x, 29, 1, 1, "#ffb000"); });
+      box(86, 42, 10, 5, "#ffffff", null, "#d8d2c8"); R(88, 43, 6, 2, "#e9c58a");
+      box(38, 40, 9, 10, "#b77d4b", "#d69a55"); box(133, 40, 9, 10, "#b77d4b", "#d69a55");
+      if (fut) { box(108, 36, 6, 8, "#cfe8f5"); R(109, 38, 4, 5, "#f6a0bc"); R(112, 32, 1, 4, "#e2725b"); box(98, 42, 8, 4, "#ffffff"); R(99, 42, 6, 2, "#f6e0a0"); box(118, 42, 6, 8, "#222"); R(119, 43, 4, 5, "#6aa8e8"); }
       break;
     case "gp":
-      base("gp"); R(130, 10, 18, 30, "#a9c7b6"); R(131, 11, 16, 29, "#c3dccf"); R(144, 25, 2, 2, "#6b4a2a");
-      R(44, 40, 34, 5, "#5f9e7a"); R(44, 26, 6, 15, "#5f9e7a"); sitting("me", 52, 22, happy); R(46, 45, 2, 10, "#777"); R(74, 45, 2, 10, "#777");
-      if (fut) { sprite("doctor", 86, 22); screen(100, 6, "chart"); }
-      else { sprite("nurse", 70, 22); R(64, 29, 6, 1, "#d8b07a"); sprite("doctor", 132, 20); R(136, 13, 2, 4, "#c9553a"); R(136, 18, 2, 1, "#c9553a"); }
+      room("gp"); door(150); cabinet(14, 3); plant(124, 22);
+      shadow(22, 52, 42, 3); box(20, 38, 42, 12, "#5f9e7a", "#7fbf9a"); R(24, 39, 34, 3, "#ffffff"); R(22, 51, 2, 5, OL); R(58, 51, 2, 5, OL);
+      person("me", 32, 46);
+      box(20, 46, 42, 4, "#4f8a6a", "#5f9e7a");
+      if (fut) { person("doctor", 70, 60); screen(84, 2, "chart"); }
+      else { person("nurse", 66, 60); R(58, 36, 8, 1, "#d8b07a"); person("doctor", 150, 56); R(157, 16, 2, 4, "#c9553a"); R(157, 21, 2, 1, "#c9553a"); }
       break;
     case "waiting":
-      base("hosp"); R(54, 6, 10, 10, "#fff"); R(53, 5, 12, 1, "#555"); R(53, 16, 12, 1, "#555"); R(58, 8, 1, 4, "#333"); R(58, 11, 3, 1, "#333");
-      [14, 32, 50, 68].forEach((x) => chair(x, 42, "#6a8fc0"));
-      sitting("me", 33, 26, happy); sitting("patient", 69, 26, false);
-      R(108, 42, 44, 5, "#f4f4f4"); R(108, 47, 44, 3, "#9aa3ab"); R(110, 50, 2, 6, "#9aa3ab"); R(148, 50, 2, 6, "#9aa3ab"); R(108, 56, 4, 2, "#333"); R(146, 56, 4, 2, "#333");
-      if (fut) { sprite("nurse", 50, 22); kitbox(36, 46); screen(110, 8, "schedule"); }
+      room("hosp"); clock(40, 5); plant(6, 22);
+      [18, 34, 50, 66, 82].forEach((x) => chairBlue(x, 22));
+      person("me", 34, 38); person("patient", 66, 38);
+      shadow(118, 56, 52, 3); box(116, 40, 52, 12, "#f7f3ea", "#ffffff"); box(116, 52, 52, 3, "#b8c2ca", "#dfe6ec"); box(118, 41, 10, 9, "#ffffff"); R(118, 56, 3, 2, OL); R(163, 56, 3, 2, OL);
+      if (fut) { person("nurse", 98, 64); kitbox(84, 54); screen(110, 2, "schedule"); }
       break;
     case "ward": case "visit": {
-      base("hosp"); windowOut(126, 6, 22, 22, false);
-      bed(20, 40, { hosp: true, happy, headphones: fut && scene === "ward", duvet: "#dfe9f2" }); iv(10, 6, 24, 34);
-      nightstand(72, 44);
+      const night = scene === "ward" && !fut;
+      room("hosp"); windowOut(138, 4, 26, 15, { night });
+      if (!night) sunlight(144, 18);
+      iv(10, 4, 26, 18);
+      bed(18, 4, { hosp: true, who: "me", headphones: fut && scene === "ward", quilt: ["#cfe0ee", "#bcd3e6"] });
+      stand(58, 24);
       if (scene === "ward") {
-        tv(76, 4, fut);
-        if (fut) { tablet(42, 33); mask(74, 41); R(98, 40, 6, 2, "#ffe14d"); }
-        else { R(100, 46, 34, 5, "#f4f4f4"); R(100, 51, 34, 3, "#9aa3ab"); R(101, 42, 9, 5, "#fff"); R(103, 42, 6, 4, "#8a5a3a"); R(110, 43, 24, 6, "#6c9a5a"); zz(110, 34); }
+        tv(80, 2, fut);
+        if (fut) { tablet(27, 30); sleepMask(61, 23); lamp(66, 17, true); }
+        else { bed(110, 4, { hosp: true, who: "mum", quilt: ["#9cc48a", "#86b074"] }); zz(132, 4); }
       } else {
-        if (fut) { screen(70, 6, "schedule"); lolly(18, 31); cream(75, 41); }
-        else { sprite("mum", 96, 24); sprite("dad", 110, 23); R(28, 35, 2, 2, "#d22"); }
+        if (fut) { screen(82, 2, "schedule"); lolly(25, 20); cream(61, 25); }
+        else R(31, 18, 2, 2, "#d22");
+        person("mum", 86, 62); person("dad", 104, 62);
       }
-      if (!fut && scene === "ward") { rc.fillStyle = "rgba(25,35,70,.28)"; rc.fillRect(0, 0, 160, 64); }
-      if (fut && scene === "ward") { rc.fillStyle = "rgba(255,200,110,.10)"; rc.fillRect(0, 0, 160, 64); }
+      if (night) { R(0, 0, RW, RH, "rgba(20,28,72,.42)"); tv(80, 2, false); rc.fillStyle = "rgba(150,180,255,.14)"; rc.fillRect(66, 20, 58, 40); }
+      if (fut && scene === "ward") R(0, 0, RW, RH, "rgba(255,190,110,.10)");
       break;
     }
     case "ownbed": case "laptop": case "winter": {
-      base("home"); windowOut(110, 6, 26, 24, winter);
-      R(70, 8, 14, 18, "#6aa8e8"); R(72, 10, 10, 8, "#ffe14d"); R(72, 20, 10, 2, "#fff");
-      bed(14, 40, { sit: scene === "laptop", happy, tired: scene === "winter", duvet: winter ? "#c96a5a" : "#ffe9a0" });
-      nightstand(70, 44);
-      if (scene === "laptop") { R(22, 33, 14, 2, "#999"); R(23, 25, 12, 8, "#333"); R(24, 26, 10, 6, "#78b84a"); R(25, 29, 6, 1, "#8a5a3a"); R(25, 31, 6, 1, "#8a5a3a"); R(31, 26, 2, 2, "#c9553a"); orange(73, 40); }
-      if (scene === "winter" && !fut) zz(16, 24);
+      room("home"); windowOut(100, 4, 26, 15, { winter }); if (!winter) sunlight(106, 18);
+      calendar(66, 5, fut && scene !== "laptop"); shelf(150, 6); plant(132, 26); rug(64, 42, 60, 22);
+      bed(12, 4, { who: "me", sit: scene === "laptop", quilt: winter ? ["#c0503a", "#a8402e"] : ["#e9c94a", "#7fb4e8"] });
+      stand(50, 24); lamp(55, 17, winter);
+      if (scene === "laptop") { laptop(20, 30); orange(52, 22); }
+      if (scene === "winter" && !fut) zz(34, 4);
       if (fut) {
-        if (scene === "ownbed") { plan(74, 31); calendar(92, 10, true); }
-        if (scene === "laptop") { orange(78, 40); orange(75, 38); R(80, 38, 4, 6, "#fff"); R(81, 34, 1, 3, "#ffffffaa"); }
-        if (scene === "winter") { phoneChart(74, 31); calendar(92, 10, true); }
+        if (scene === "ownbed") plan(53, 20);
+        if (scene === "laptop") { orange(57, 22); box(80, 48, 10, 5, "#ffffff"); orange(81, 45); orange(85, 45); cup(64, 50); }
+        if (scene === "winter") phoneChart(52, 18);
       }
       break;
     }
@@ -598,13 +691,13 @@ function loop(now) {
     if (T >= NC - 0.0001) { T = NC - 0.0001; pause(); }
     updateDay();
   }
-  drawMap(dt, now); updateDialog(dt); updateGraph();
+  drawMap(dt, now); updateDialog(dt); updateGraph(); drawBars(dt);
   requestAnimationFrame(loop);
 }
 mapImg.onload = () => {
   MW = mapImg.naturalWidth; MH = mapImg.naturalHeight;
   AUTUMN = seasonal(mapImg, "autumn"); WINTER = seasonal(mapImg, "winter");
-  meReady.then(() => { window.__ready = true; });
+  meReady.then(() => { updateDay(true); window.__ready = true; });
 };
 mapImg.src = GAME.map;
 document.fonts.load('20px "Pixelify Sans"').then(() => updateDay(true));

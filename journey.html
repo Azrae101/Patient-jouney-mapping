@@ -39,6 +39,7 @@
     <section class="world frame" aria-label="Map of Odense with my route">
       <canvas id="map"></canvas>
       <div class="hud" id="hud"></div>
+      <canvas class="bars" id="bars" width="78" height="215" role="img" aria-label="Health and energy"></canvas>
       <div class="dialog" id="dialog">
         <canvas id="portrait" width="96" height="96"></canvas>
         <div class="dtext"><b id="dname"></b><p id="dline"></p></div>
@@ -49,11 +50,12 @@
     <aside class="panel frame" id="panel" aria-live="polite">
       <div class="pday" id="pday"></div>
       <p class="pwhere" id="pwhere"></p>
-      <canvas id="room" width="160" height="64" aria-label="The room I was in"></canvas>
+      <canvas id="room" width="178" height="71" aria-label="The room I was in"></canvas>
       <div class="pother" id="pother"></div>
       <div class="pcare" id="pcare"></div>
       <div class="psenses" id="psenses"></div>
       <p class="pnote" id="pnote"></p>
+      <p class="privacy" id="privacy"></p>
     </aside>
 
     <section class="graph frame" id="graph" aria-label="How I felt, day by day"></section>

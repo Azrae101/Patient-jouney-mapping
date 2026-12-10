@@ -284,11 +284,11 @@ const REFERENCES = [
 
 // ---- Game view (journey.html): the same days, walked through a pixel map of Odense.
 // x, y are pixels on images/odense-pixel-map.png (1440 x 784).
-// "home" is a placeholder house: move it (and the first/last route points) to where I actually lived.
+// "home" is a randomly chosen house, not where I actually lived (to protect personal information).
 const GAME = {
   map: "images/odense-pixel-map.png",
   places: {
-    home: { x: 1040, y: 452, name: "Home", nums: "1 6 7" },
+    home: { x: 1040, y: 452, name: "Home*", nums: "1 6 7" },
     gp: { x: 750, y: 424, name: "My GP", nums: "2" },
     ouh: { x: 575, y: 652, name: "OUH", nums: "3 4 5" },
   },
@@ -308,5 +308,36 @@ const GAME = {
     { at: "home", where: "At home, autumn break", scene: "laptop" },
     { at: "home", where: "At home, through the winter", scene: "winter", winter: true },
   ],
+  // Health and energy bars (images/HealthBar.png), 0 = empty, 1 = full. Same x units as the curves.
+  // They show the illness itself, so they are the same in both journeys. Low and red in hospital;
+  // after discharge health recovers first, energy stays low through the winter, and both are full at the end.
+  bars: [
+    { x: 0, health: 0.62, energy: 0.6 },
+    { x: 0.5, health: 0.55, energy: 0.5 },
+    { x: 1.5, health: 0.4, energy: 0.28 },
+    { x: 2.4, health: 0.3, energy: 0.22 },
+    { x: 3.25, health: 0.14, energy: 0.1 },
+    { x: 4.5, health: 0.28, energy: 0.18 },
+    { x: 5.5, health: 0.68, energy: 0.26 },
+    { x: 6.5, health: 0.8, energy: 0.36 },
+    { x: 7.4, health: 0.9, energy: 0.34 },
+    { x: 8, health: 1, energy: 1 },
+  ],
+  // The possible future: the illness is the same, so the bars still drop in hospital, but less.
+  // Numbing cream, cool food and a sleep mask mean less discomfort and better rest; something
+  // meaningful to do and a recovery plan give more energy, and it comes back sooner.
+  barsFuture: [
+    { x: 0, health: 0.64, energy: 0.62 },
+    { x: 0.5, health: 0.6, energy: 0.57 },
+    { x: 1.5, health: 0.48, energy: 0.42 },
+    { x: 2.4, health: 0.42, energy: 0.4 },
+    { x: 3.25, health: 0.3, energy: 0.36 },
+    { x: 4.5, health: 0.42, energy: 0.44 },
+    { x: 5.5, health: 0.74, energy: 0.5 },
+    { x: 6.5, health: 0.86, energy: 0.62 },
+    { x: 7.4, health: 0.94, energy: 0.7 },
+    { x: 8, health: 1, energy: 1 },
+  ],
+  homeNote: "* The home on the map is not where I lived: its location is made up to protect personal information.",
   stardew: "Stardew Valley is a farming and life-simulation computer game that allows players to build, explore, interact and make their own choices.",
 };

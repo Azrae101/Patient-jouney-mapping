@@ -69,6 +69,7 @@ button:focus-visible, .poster-link:focus-visible { outline: 3px solid var(--yell
 .hud .n { font-size: 34px; font-weight: 700; line-height: 1; }
 .hud .m { font-size: 18px; text-transform: uppercase; }
 .hud .season { font-size: 15px; color: #7a5a3a; margin-left: 6px; }
+.bars { position: absolute; right: 18px; top: 14px; width: 93px; height: 258px; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 4px 0 rgba(42,28,18,.55)); }
 .dialog {
   position: absolute; left: 16px; right: 16px; bottom: 14px; min-height: 126px;
   background: var(--parch); border: 5px solid var(--wood); border-radius: 6px;
@@ -88,13 +89,13 @@ body[data-view="future"] .dtext b { color: var(--blue); }
 @keyframes bob { 50% { transform: translateY(3px); } }
 
 /* side panel */
-.panel { padding: 16px 22px 14px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+.panel { padding: 16px 22px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .pday { display: flex; align-items: baseline; gap: 10px; font-family: var(--px); }
 .pday .n { font-size: 44px; font-weight: 700; line-height: .9; }
 .pday .wd, .pday .m { font-size: 20px; text-transform: uppercase; color: #7a5a3a; }
 .pday .stage { margin-left: auto; font-size: 17px; background: var(--wood-d); color: var(--parch); padding: 3px 10px; border-radius: 3px; align-self: center; }
 .pwhere { margin: 0; font-family: var(--px); font-size: 17px; color: #6b4a2a; }
-#room { width: 100%; aspect-ratio: 160 / 64; image-rendering: pixelated; border: 4px solid var(--wood-d); border-radius: 3px; background: #ddd; }
+#room { width: 542px; height: 221px; flex: none; /* 178 x 71 pixels at exactly 3x, plus the border */ image-rendering: pixelated; border: 4px solid var(--wood-d); border-radius: 3px; background: #ddd; }
 .pother { font-size: 16px; line-height: 1.38; border-radius: 4px; padding: 9px 12px 10px; }
 .pother b, .pcare b { display: block; font-family: var(--px); font-size: 15px; font-weight: 600; margin-bottom: 2px; letter-spacing: .3px; }
 .pother.nx { border: 2px dashed var(--blue); background: rgba(43,63,207,.06); }
@@ -116,6 +117,7 @@ body[data-view="future"] .dtext b { color: var(--blue); }
 .sense.prop { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(43,63,207,.25); }
 .pnote { margin: 0; font-size: 13.5px; color: #6b5a45; font-style: italic; line-height: 1.3; }
 .pnote:empty { display: none; }
+.privacy { margin: 0; font-size: 12.5px; color: #8a7458; line-height: 1.3; border-top: 1px dashed #d9c9a0; padding-top: 6px; }
 
 /* graph */
 .graph { grid-column: 1 / -1; padding: 0; overflow: hidden; background: #fffaf0; }

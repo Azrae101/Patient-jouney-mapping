@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Two paths through mono</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-view="both">
+  <!-- The page is an A3 landscape poster (420 x 297 mm), laid out at 2400 x 1697 px.
+       On screen it is scaled to fit the window; export.py prints it at true A3 size. -->
+  <div class="stage-wrap" id="stageWrap">
+  <main class="page" id="page">
+
+    <header class="top">
+      <div class="title-block">
+        <div class="kicker-row">
+          <p class="hand kicker" id="kicker"></p>
+          <div class="controls">
+            <div class="seg" id="seg">
+              <button data-v="both" class="on">Both</button>
+              <button data-v="actual" title="Show what happened">Happened</button>
+              <button data-v="future" title="Show what could have happened">Could have</button>
+            </div>
+            <button id="play" class="play" title="Walk through what happened">&#9654; Happened</button>
+            <button id="playFuture" class="play future" title="Run through what could have happened, as a blueprint of me">&#9654; Could have</button>
+            <span class="hint">click any day</span>
+          </div>
+        </div>
+        <h1 id="title"></h1>
+        <p class="lede" id="lede"></p>
+        <dl class="meta" id="meta"></dl>
+      </div>
+      <section class="contrast" id="contrast" aria-label="The core contrast"></section>
+    </header>
+
+    <section id="timeline" class="tl" aria-label="Calendar of the journey"></section>
+
+    <div class="bottom">
+      <div class="kitwrap">
+      <section class="kit-text">
+        <h2 class="big"><span class="hand kicker">my sensory product</span>The <mark>Comfort Kit</mark></h2>
+        <p>Handed to young patients when they are admitted. It targets the widest gap on the calendar: the hospital stay, when I could not do anything and had no say.</p>
+        <p>The idea comes from my recovery at home (point 7 on the calendar). Once I had the energy to play Stardew Valley instead of watching TV half asleep, my mood lifted, because I was doing something again. The kit tries to bring that feeling into the hospital bed, with options for days when there is no energy for a game.</p>
+        <p class="theory">The kit invites rather than prescribes. Pink et al. are interested in how technologies become valuable to people &ldquo;when they create new possibilities that connect with&rdquo; activities, feelings and meanings that matter to them (2022, p. 9). For me that was playing a game.</p>
+      </section>
+
+      <section class="kit-art" id="kitart" aria-label="Illustration of the Comfort Kit"></section>
+      <p class="theory kitlens" id="kitlens"></p>
+      </div>
+
+      <section class="why">
+        <h2>Why it works: mediation and product impact</h2>
+        <table class="mtable" id="mtable"></table>
+      </section>
+
+      <section class="refs">
+        <h2>References</h2>
+        <ol id="reflist"></ol>
+      </section>
+    </div>
+
+    <section class="pagenotes" id="pagenotes" aria-label="Notes"></section>
+  </main>
+  </div>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
