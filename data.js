@@ -235,7 +235,7 @@ const WISHES = [
 // pit = Product Impact Tool quadrant and type of impact (Dorrestijn; productimpacttool.org)
 const KIT = [
   {
-    name: "Tablet with games",
+    name: "Games &amp; TV",
     img: "images/kit/tv.png", // pixel picture, made from Comfort-kit-items/
     short: "Games &amp; TV",
     senses: "Sight, hearing, touch",
@@ -266,8 +266,8 @@ const KIT = [
     img: "images/kit/sleep-mask.png", // pixel picture, made from Comfort-kit-items/
     short: "Sleep mask",
     senses: "Sight, touch",
-    relation: "Embodied",
-    effect: "Invites sleep, the thing I lost most; inhibits light from the ward.",
+    relation: "Background",
+    effect: "Makes the ward dark around me without my noticing it. Invites sleep, the thing I lost most; inhibits light.",
     pit: "To-the-hand: embodied technology",
   },
   {
@@ -275,8 +275,8 @@ const KIT = [
     img: "images/kit/ice-lollies.png", // pixel picture, made from Comfort-kit-items/
     short: "Ice lollies",
     senses: "Taste, touch",
-    relation: "Embodied",
-    effect: "Cold and taste work directly on a sore throat. Invites eating and drinking. A design idea, not a tested claim.",
+    relation: "Alterity",
+    effect: "My attention is on the lolly itself. Cold and taste work directly on a sore throat. Invites eating and drinking. A design idea, not a tested claim.",
     pit: "To-the-hand: subliminal affect",
   },
   {

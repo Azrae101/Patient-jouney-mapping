@@ -20,7 +20,6 @@ from pypdf import PdfReader, PdfWriter
 ROOT = Path(__file__).resolve().parent
 URL = (ROOT / "index.html").as_uri() + "?export"
 PAGE_W, PAGE_H = 2400, 1697  # layout size in CSS px (A3 ratio)
-PAGE_W_MM = 420 / 25.4 * 96  # A3 width in CSS px (1587.4)
 SCAN = ROOT / "images" / "Journey map Clara Holst.jpg"  # handwritten notes, first page of the PDF
 A3 = dict(width="420mm", height="297mm", print_background=True,
           margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
@@ -50,11 +49,9 @@ def main() -> None:
         page.query_selector("#page").screenshot(path=str(ROOT / "patient-journey.png"))
 
         # PDF: the print stylesheet scales the 2400 px page to exactly 420 mm.
-        # Scale the finished 2400 px layout down to 420 mm instead of using the print
-        # stylesheet's CSS zoom, which re-wraps the text and makes the poster taller.
+        # The print stylesheet scales the finished 2400 px layout down to 420 mm (same as Ctrl+P).
         page.emulate_media(media="print")
-        page.add_style_tag(content=".page { zoom: 1 !important; }")
-        poster = page.pdf(**A3, scale=PAGE_W_MM / PAGE_W)
+        poster = page.pdf(**A3)
         notes = scan_pdf(browser)
         browser.close()
 

@@ -42,7 +42,7 @@ mark { background: linear-gradient(transparent 62%, #ffe14d 62%); color: inherit
 .meta dd { margin: 0; font-size: 13.5px; }
 
 /* core contrast strip */
-.contrast { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: stretch; }
+.contrast { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: stretch; align-self: start; } /* boxes hug their text; the free space goes below them */
 .contrast .side { padding: 14px 22px 12px; border-radius: 6px; }
 .contrast .side.actual { background: #fff; border: 2px solid var(--ink); }
 .contrast .side.future { background: var(--blue-soft); border: 2px dashed var(--blue); color: var(--blue); }
@@ -181,17 +181,19 @@ footer { display: flex; justify-content: space-between; color: var(--muted); fon
 
 /* view toggle + play states */
 body[data-view="actual"] .nx, body[data-view="actual"] .gapfill, body[data-view="actual"] .gaprow, body[data-view="actual"] .gaplabel { opacity: 0.06; }
-body[data-view="future"] .ac { opacity: 0.1; }
+body[data-view="future"] .ac, body[data-view="future"] .wishrow .sticky { opacity: 0.1; } /* what I wanted belongs to what happened */
 body[data-view="future"] .gapfill, body[data-view="future"] .gaplabel { opacity: 0.06; }
-.nx, .ac, .gapfill { transition: opacity .3s; }
+.nx, .ac, .gapfill, .wishrow .sticky { transition: opacity .3s; }
 .later { opacity: 0.18 !important; }
 
 /* print = true A3 landscape */
 @page { size: 420mm 297mm; margin: 0; }
 @media print {
   body { background: none; }
-  .stage-wrap { margin: 0; height: auto !important; width: auto !important; }
-  .page { transform: none !important; box-shadow: none; zoom: 0.6614; }
+  /* scale the finished 2400 px layout down to 420 mm, so the text wraps exactly as on screen
+     (CSS zoom re-wraps it and made the bottom overlap) */
+  .stage-wrap { margin: 0; width: 420mm !important; height: 297mm !important; overflow: hidden; }
+  .page { transform: scale(0.6614) !important; transform-origin: top left; box-shadow: none; }
   .controls { visibility: hidden; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

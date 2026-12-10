@@ -66,6 +66,9 @@ button:hover, .poster-link:hover { background: #fff8e4; }
 button:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--parch-d), 0 1px 0 var(--wood-d); }
 button:focus-visible, .poster-link:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 .seg, .cam, .transport { display: flex; gap: 6px; }
+.musicbtn { font-family: "Press Start 2P", var(--px); font-size: 18px; min-width: 52px; }
+.musicbtn.on { background: var(--yellow); }
+.musicbtn:not(.on) { opacity: .75; }
 .seg button.on, .cam button.on { background: var(--yellow); }
 .seg button.fut { color: var(--blue); }
 .seg button.fut.on { background: #d9defc; }
